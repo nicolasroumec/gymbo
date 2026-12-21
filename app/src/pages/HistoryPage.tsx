@@ -18,7 +18,7 @@ export default function HistoryPage() {
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    // ponytail: últimas 100 sesiones; paginar si el historial importado (incremento 5) lo pide.
+    // ponytail: últimas 100 sesiones; paginar cuando haya más.
     supabase
       .from('workouts')
       .select('id, date, routines(name), workout_sets(position, exercises(name))')

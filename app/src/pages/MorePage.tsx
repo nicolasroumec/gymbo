@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useI18n, type Lang } from '../lib/i18n'
 import { applyTheme, loadTheme, type Theme } from '../lib/theme'
 
-// Ejercicios, actividades, rutinas, importar y exportar se suman en sus incrementos.
+// Exportar se suma en el incremento 8.
 export default function MorePage() {
   const { t, lang, setLang } = useI18n()
   const [theme, setTheme] = useState(loadTheme)

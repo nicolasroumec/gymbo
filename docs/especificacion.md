@@ -11,10 +11,10 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 2. Registro de sesiones | Terminado |
 | 3. Actividades y cuerpo | Terminado (falta la semana de prueba) |
 | 4. Planes y splits | Terminado (falta probarlo en el gym) |
-| 5. Importador de Excels | Pendiente |
+| 5. Importador de Excels | Descartado |
 | 6. Estadísticas | Pendiente |
 | 7. Progresión | Pendiente |
-| 8. PWA y pulido | Pendiente |
+| 8. PWA y pulido | Pendiente (próximo) |
 
 ## Objetivo y alcance
 
@@ -106,7 +106,7 @@ Tomado de Hevy, Strong y Liftosaur. Cada ejercicio de la sesión es una tarjeta 
 
 ## Notación de series y tipos de serie
 
-Atajo de carga (ver arriba) y formato del importador: una línea por ejercicio; al guardar se convierte en filas de `workout_sets`. Parser: `app/src/lib/sets.ts` (parse y format, puro, con tests).
+Atajo de carga (ver arriba): una línea por ejercicio; al guardar se convierte en filas de `workout_sets`. Parser: `app/src/lib/sets.ts` (parse y format, puro, con tests).
 
 | Escribís | Se guarda como |
 | --- | --- |
@@ -130,11 +130,11 @@ Ida y vuelta obligatoria: `format(parse(x))` devuelve la forma canónica de `x` 
 
 Cada incremento termina publicado y usable desde el celular. Se trabaja uno a la vez (`/incremento N`): al empezar se revisa este plan y se ajusta. Al cerrar uno: tildar sus criterios y actualizar la tabla **Estado**.
 
-**Orden:** después del incremento 3 se adelantó Planes y splits (ahora 4), porque no depende del historial y se usa en el gym desde el primer día. El importador (5) va justo antes de Estadísticas (6) y Progresión (7), que necesitan historial para tener sentido.
+**Orden:** después del incremento 3 se adelantó Planes y splits (ahora 4), porque no depende del historial y se usa en el gym desde el primer día. El importador (5) se descartó: el registro arranca de cero en la app. Sigue PWA y pulido (8), que sirve desde el primer día (app instalada y respaldo); Progresión (7) y Estadísticas (6) van después, cuando haya sesiones cargadas.
 
 **Commits:** cada incremento tiene su plan de commits en `docs/incrementos/N-*.md`, en una rama propia que se mergea a `main` al cerrar. Cada commit deja `npm run check` en verde y la app funcionando. El orden va de lógica pura con tests a pantallas, y termina con `docs: close increment N`.
 
-Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación inferior fija: **Entrenar · Registrar · Historial · Estadísticas · Más** (Más = ejercicios, actividades, rutinas, importar, exportar, salir).
+Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación inferior fija: **Entrenar · Registrar · Historial · Estadísticas · Más** (Más = ejercicios, actividades, rutinas, exportar, salir).
 
 ### 0. Base
 - Proyecto Vite + React + TS en `app/`, repo en GitHub (`nicolasroumec/gymbo`), deploy automático en Vercel.
@@ -209,13 +209,8 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 - El tempo no está en la receta (no hay columna): se elige en la sesión.
 - [ ] Al abrir la app en el gym, la sesión del día ya está armada.
 
-### 5. Importador de Excels
-- Lee el formato de los Excels del autor (ver **Importador de Excels**); para otros usuarios queda documentado en el README, no se generaliza.
-- Dependencia nueva: SheetJS (`xlsx`), ya prevista en el stack.
-- `lib/import/`: un lector por origen de la tabla **Importador de Excels** (fuerza, bici fija, calendario, pasos, peso, lista de ejercicios) que devuelve filas listas para insertar, sin tocar la base. Tests con celdas de ejemplo escritas en el test (los .xlsx reales no se commitean).
-- `lib/import/similar.ts`: agrupa nombres parecidos para unificar. Test.
-- `ImportPage`: subir archivo, vista previa con conteos por mes y avisos (fechas fuera de mes, nombres a unificar), confirmar y guardar. Crea los tipos de actividad y ejercicios que falten. Reimportar no duplica.
-- [ ] Datos de 2025 y 2026 importados; totales por mes iguales a la hoja "Total" (tolerancia ±1 sesión por mes).
+### 5. Importador de Excels (descartado)
+- El historial de los Excels no se importa: el registro arranca de cero en la app. Se conserva el número para no renumerar los demás.
 
 ### 6. Estadísticas
 - `lib/stats.ts`: 1RM Epley, volumen, peso máximo por sesión, series semanales por grupo muscular, frecuencia mensual por tipo. Tests.
@@ -256,30 +251,6 @@ Todas las métricas salen de `workout_sets`, sin series de calentamiento (`warmu
 2. Si alguna serie quedó bajo `rep_min` dos sesiones seguidas: bajar 10%.
 3. Si no: mismo peso, una rep más en la primera serie que no llegó al tope.
 
-## Importador de Excels
-
-Los archivos están en `docs/*.xlsx` (datos personales, fuera de git). Una prueba con las hojas reales interpretó todas las series sin errores y las sesiones por mes quedaron casi iguales a la hoja "Total". No anotar acá cifras de esos datos: el repo es público.
-
-| Origen | Cómo se lee | Destino |
-| --- | --- | --- |
-| Hoja mensual, bloque FUERZA (columna B, encabezados en fila 3) | Fila con nombre + **fechas contiguas desde la columna C** = rutina y sus sesiones; filas siguientes = ejercicios, una celda por sesión. Ojo: la columna FECHA del calendario cae en H–J según la hoja, por eso solo cuentan fechas contiguas | `workouts` + `workout_sets` |
-| Hoja mensual, BICI FIJA | Columnas FECHA, DISTANCIA, TIEMPO, ubicadas por encabezado (la posición cambia entre hojas) | `activities` tipo Bici (se crea el tipo si falta) |
-| Hoja mensual, CALENDARIO | FECHA + columnas contiguas FUE, BICI, HIIT, FUT, MOV con "X" | `activities`; se omite si ya existe con más detalle (FUE si hay sesión, BICI si hay bici fija) |
-| Hoja mensual, columna PASOS | Número por fecha | `daily_steps` |
-| Peso.xlsx | Pares FECHA / PESO por año; ignorar ceros y negativos | `body_weights` |
-| Lista de ejercicios.xlsx | GRUPO MUSCULAR, NOMBRE, LINK, MINUTO | `exercises` |
-| Hoja "Total" | No se importa: valida los totales | — |
-
-**Casos especiales:**
-
-- Las celdas usan espacio duro (`\xa0`) en `x`: normalizar antes de parsear.
-- Celdas `#DIV/0!` y fechas sueltas dentro del bloque de fuerza: ignorar.
-- Modificadores en el nombre ("(lento)", "(aguantando)") pasan a `tempo` y el ejercicio se unifica.
-- Nombres casi iguales ("Press militar" / "Press militar con barra") se muestran para unificar a mano.
-- Fechas fuera del mes de la hoja (sesión de marzo en la hoja de junio): marcar para revisar.
-- Bloques HIIT con `15s x 14`: se importan como actividad HIIT, no como series.
-- Reimportar no duplica: una sesión se identifica por fecha + rutina.
-
 ## Decisiones abiertas y riesgos
 
 | Riesgo | Mitigación |
@@ -287,8 +258,8 @@ Los archivos están en `docs/*.xlsx` (datos personales, fuera de git). Una prueb
 | Sin señal en el gym | Borrador local de la sesión en curso (incremento 2); offline completo solo si hace falta |
 | Supabase gratis pausa el proyecto tras 7 días sin uso | Uso diario; exportación de respaldo (incremento 8) |
 | Clave publicable visible en el navegador | RLS en todas las tablas, registro cerrado |
-| Repo público en GitHub | `.env*` y `docs/*.xlsx` ignorados; push protection de GitHub activado; los tests del importador usan fixtures inventados, nunca datos reales |
-| Nombres de ejercicios duplicados | Selector con búsqueda y unificación en el importador |
+| Repo público en GitHub | `.env*` y `docs/*.xlsx` ignorados; push protection de GitHub activado; los tests usan datos inventados, nunca reales |
+| Nombres de ejercicios duplicados | Selector con búsqueda; nombre único por usuario |
 
 **Para decidir:**
 

@@ -1,7 +1,7 @@
 # Incremento 8: PWA y pulido
 
 Alcance y criterios: [especificación, incremento 8](../especificacion.md#8-pwa-y-pulido).
-Rama: `feat/pwa-export`.
+Rama: `feat/pwa`.
 
 - [ ] **`build: add PWA support`**
   `vite-plugin-pwa`: ícono, nombre Gymbo, pantalla completa, caché.
