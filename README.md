@@ -13,13 +13,14 @@ Los datos de las capturas son inventados.
 ## Qué hace
 
 - **Arma la sesión del día** según el orden de tus rutinas, con lo que hiciste la vez anterior al lado de cada serie. Repetir una serie es tildarla.
+- **Sugiere el objetivo de hoy** (peso y reps) con progresión doble, y lo aceptás con un toque.
 - **Avisa los récords** en el momento y arranca el descanso al tildar.
 - **Entiende notación corta:** `8-6-4 x 20` son tres series con 20 kg.
 - **Registra lo demás:** actividades con campos a medida (minutos, km, rondas), peso corporal y pasos.
 - **Se instala en el celular** como una app y exporta todos los datos a JSON o CSV.
 - Español e inglés, tema claro y oscuro.
 
-En camino: sugerencias de progresión y estadísticas.
+En camino: estadísticas.
 
 ## Stack
 

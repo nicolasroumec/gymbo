@@ -350,6 +350,16 @@ form.rows {
   font-size: 14px;
 }
 
+/* Objetivo de hoy: se acepta tocando toda la fila */
+.use-target {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 8px;
+  text-align: left;
+}
+
 /* Superserie: barra de color a la izquierda y etiqueta arriba */
 .card.superset {
   border-left: 4px solid var(--accent);

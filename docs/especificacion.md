@@ -12,8 +12,8 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 3. Actividades y cuerpo | Terminado (falta la semana de prueba) |
 | 4. Planes y splits | Terminado (falta probarlo en el gym) |
 | 5. Importador de Excels | Descartado |
-| 6. Estadísticas | Pendiente |
-| 7. Progresión | Pendiente (próximo) |
+| 6. Estadísticas | Pendiente (próximo) |
+| 7. Progresión | Terminado (falta probarlo con datos reales) |
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
 
 ## Objetivo y alcance
@@ -69,7 +69,7 @@ Diez tablas y una vista. La unidad mínima es la **serie**: una fila por serie, 
 | Tabla | Campos clave | Notas |
 | --- | --- | --- |
 | `muscle_groups` | name, block, archived | Lista editable de grupos musculares. Nombre único por usuario. `block` = `push`, `pull`, `legs`, `core` u `other`, para el balance empuje / tirón / piernas. Con ejercicios no se borra (`on delete restrict`): se archiva |
-| `exercises` | name, muscle_group_id, equipment, weight_step, video_url, video_start_s, notes, archived | Catálogo. Nombre único por usuario. Se archiva en vez de borrar si tiene historial. `notes` = nota fija que se ve cada vez que se carga ("asiento en 4"). `weight_step` = salto de peso propio; vacío = el del equipo (2,5 kg barra y mancuerna, 5 kg máquina) |
+| `exercises` | name, muscle_group_id, equipment, weight_step, video_url, video_start_s, notes, archived | Catálogo. Nombre único por usuario. Se archiva en vez de borrar si tiene historial. `notes` = nota fija que se ve cada vez que se carga ("asiento en 4"). `weight_step` = salto de peso propio; vacío = el del equipo (5 kg máquina, 2,5 kg el resto) |
 | `routines` | name, position, active, notes | Una rutina del plan (EMPUJE, TORSO A). `position` = orden del ciclo |
 | `routine_exercises` | routine_id, exercise_id, position, target_sets, rep_min, rep_max, default_set_type, rest_s, superset_group | Receta de cada rutina. El rango de reps alimenta la progresión |
 | `workouts` | date, routine_id (opcional), notes | Una sesión real. Sin rutina = sesión libre |
@@ -220,7 +220,7 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 
 ### 7. Progresión
 - `lib/progression.ts`: progresión doble (ver **Estadísticas y progresión**), con `weight_step` del ejercicio o el del equipo. Tests por cada regla.
-- En la grilla, cada ejercicio muestra su objetivo de hoy (peso y reps) y se acepta con un toque.
+- En la grilla, cada ejercicio muestra su objetivo de hoy (peso y reps) y se acepta con un toque: completa kg y reps de las series sin tildar, sin tildarlas.
 - [ ] Cada ejercicio del plan muestra su objetivo para hoy.
 
 ### 8. PWA y pulido
@@ -248,9 +248,16 @@ Todas las métricas salen de `workout_sets`, sin series de calentamiento (`warmu
 
 **Progresión doble** con el rango `rep_min`–`rep_max` de la receta (`app/src/lib/progression.ts`, función pura con tests):
 
-1. Si en la última sesión todas las series efectivas llegaron a `rep_max`: subir un salto (2,5 kg barra y mancuerna, 5 kg máquina).
-2. Si alguna serie quedó bajo `rep_min` dos sesiones seguidas: bajar 10%.
+1. Si en la última sesión todas las series efectivas llegaron a `rep_max`: subir un salto (el del ejercicio; si no tiene, 5 kg máquina y 2,5 kg el resto) y volver a `rep_min`.
+2. Si alguna serie quedó bajo `rep_min` dos sesiones seguidas de la misma rutina: bajar 10%, redondeado al salto y siempre por debajo del peso anterior (si no hay un peso menor posible, se mantiene). Las series que quedaron cortas apuntan a `rep_min`.
 3. Si no: mismo peso, una rep más en la primera serie que no llegó al tope.
+
+Detalles:
+
+- Se parte de la misma sesión que muestra Anterior. Cada serie usa su propio peso, así funciona también en pirámide.
+- Cuentan las series `normal` y `failure` por reps; no cuentan `warmup`, `drop`, `rest_pause` ni las series por tiempo. Se evalúan las series hechas, aunque sean menos que las de la receta.
+- Sin peso (dominadas): solo se suman reps.
+- Sin rango de reps en la receta o sin historial no hay sugerencia. Las sesiones libres no tienen.
 
 ## Decisiones abiertas y riesgos
 
