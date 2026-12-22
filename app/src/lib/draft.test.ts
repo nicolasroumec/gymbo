@@ -51,9 +51,9 @@ describe('draftToRows', () => {
     const result = draftToRows(draft([set('20', '8'), set('20', '6', false), set('2,5', '6')], [set('', '35s')]))
     expect(result).toEqual({
       rows: [
-        { workout_id: 'w1', exercise_id: 'e0', position: 0, set_number: 1, reps: 8, seconds: null, weight_kg: 20, set_type: 'normal', tempo: null, superset_group: null },
-        { workout_id: 'w1', exercise_id: 'e0', position: 0, set_number: 2, reps: 6, seconds: null, weight_kg: 2.5, set_type: 'normal', tempo: null, superset_group: null },
-        { workout_id: 'w1', exercise_id: 'e1', position: 1, set_number: 1, reps: null, seconds: 35, weight_kg: null, set_type: 'normal', tempo: null, superset_group: null },
+        { workout_id: 'w1', exercise_id: 'e0', position: 0, set_number: 1, reps: 8, seconds: null, weight_kg: 20, set_type: 'normal', tempo: null, superset_group: null, notes: null },
+        { workout_id: 'w1', exercise_id: 'e0', position: 0, set_number: 2, reps: 6, seconds: null, weight_kg: 2.5, set_type: 'normal', tempo: null, superset_group: null, notes: null },
+        { workout_id: 'w1', exercise_id: 'e1', position: 1, set_number: 1, reps: null, seconds: 35, weight_kg: null, set_type: 'normal', tempo: null, superset_group: null, notes: null },
       ],
     })
   })
@@ -81,6 +81,19 @@ describe('draftToRows con tipo, tempo y superserie', () => {
       ['warmup', 'slow', 2],
       ['normal', 'slow', 2],
     ])
+  })
+})
+
+describe('nota de la serie', () => {
+  it('se guarda sin espacios de más; vacía = null', () => {
+    const result = draftToRows(draft([{ ...set('20', '8'), notes: ' molestia en el hombro ' }, { ...set('20', '6'), notes: '  ' }]))
+    expect('rows' in result && result.rows.map((r) => r.notes)).toEqual(['molestia en el hombro', null])
+  })
+
+  it('el atajo de notación la conserva; repetir la sesión no la copia', () => {
+    const noted = { ...set('20', '8'), notes: 'con cinturón' }
+    expect(setsFromNotation([noted], parse('6 x 25')!)[0].notes).toBe('con cinturón')
+    expect(repeatDraft(draft([noted]), 'nuevo', '2026-01-09').exercises[0].sets[0].notes).toBeUndefined()
   })
 })
 
@@ -123,7 +136,7 @@ describe('atajo de notación', () => {
 
 describe('workoutToDraft', () => {
   it('arma una tarjeta por ejercicio, en orden, con sus series tildadas', () => {
-    const base = { reps: 8, seconds: null, weight_kg: 20, set_type: 'normal', tempo: null, superset_group: null }
+    const base = { reps: 8, seconds: null, weight_kg: 20, set_type: 'normal', tempo: null, superset_group: null, notes: null }
     const d = workoutToDraft('w9', '2026-01-08', [
       { ...base, exercise_id: 'remo', position: 1, set_number: 1 },
       { ...base, exercise_id: 'press', position: 0, set_number: 2, weight_kg: 22.5, tempo: 'slow', superset_group: 1 },
@@ -143,7 +156,7 @@ describe('workoutToDraft', () => {
 
   it('ida y vuelta: guardar el borrador da las mismas filas', () => {
     const rows = [
-      { exercise_id: 'press', position: 0, set_number: 1, reps: null, seconds: 40, weight_kg: null, set_type: 'normal' as const, tempo: 'pause' as const, superset_group: null },
+      { exercise_id: 'press', position: 0, set_number: 1, reps: null, seconds: 40, weight_kg: null, set_type: 'normal' as const, tempo: 'pause' as const, superset_group: null, notes: 'agarre ancho' },
     ]
     expect(draftToRows(workoutToDraft('w9', '2026-01-08', rows))).toEqual({ rows: [{ ...rows[0], workout_id: 'w9' }] })
   })

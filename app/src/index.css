@@ -391,6 +391,30 @@ form.rows {
   background: var(--bg);
 }
 
+/* Notas por serie: plegadas, un campo por serie debajo de la grilla */
+.set-notes summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.set-notes summary::before {
+  content: '+';
+  width: 1em;
+}
+
+.set-notes[open] summary::before {
+  content: '−';
+}
+
+.set-notes input {
+  margin-bottom: 6px;
+  background: var(--bg);
+}
+
 /* Temporizador de descanso: barra fija sobre las pestañas */
 .rest {
   position: fixed;

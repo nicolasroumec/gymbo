@@ -16,6 +16,7 @@ import RoutinesPage from './pages/RoutinesPage'
 import RoutineFormPage from './pages/RoutineFormPage'
 import ExercisesPage from './pages/ExercisesPage'
 import ExerciseFormPage from './pages/ExerciseFormPage'
+import ExportPage from './pages/ExportPage'
 
 export default function App() {
   // undefined = todavía no sabemos si hay sesión; null = no hay.
@@ -47,6 +48,7 @@ export default function App() {
           <Route path="mas/ejercicios" element={<ExercisesPage />} />
           <Route path="mas/ejercicios/nuevo" element={<ExerciseFormPage />} />
           <Route path="mas/ejercicios/:id" element={<ExerciseFormPage />} />
+          <Route path="mas/exportar" element={<ExportPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

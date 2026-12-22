@@ -238,6 +238,7 @@ export default function WorkoutPage() {
       {draft.exercises.map((ex, i) => {
         const info = catalog.find((c) => c.id === ex.exercise_id)
         const prev = previous.get(ex.exercise_id) ?? []
+        const noted = ex.sets.filter((s) => s.notes?.trim()).length
         const exRecords = records.filter((r) => r.exercise_id === ex.exercise_id)
         const isRecord = sessionRecords(exRecords, ex.sets.map((s) => {
           const values = s.done ? readSet(s) : null
@@ -296,6 +297,13 @@ export default function WorkoutPage() {
                 )
               })}
             </div>
+            <details className="set-notes">
+              <summary>{t.setNotes}{noted > 0 && ` (${noted})`}</summary>
+              {ex.sets.map((s, j) => (
+                <input key={j} aria-label={`${t.note} ${j + 1}`} placeholder={`${t.setNumber} ${j + 1}`} value={s.notes ?? ''}
+                  onChange={(e) => updateExercise(i, { sets: ex.sets.map((x, k) => (k === j ? { ...x, notes: e.target.value } : x)) })} />
+              ))}
+            </details>
             <form className="notation" onSubmit={(e) => { e.preventDefault(); applyNotation(i, e.currentTarget) }}>
               <input name="notation" autoComplete="off" aria-label={t.notation}
                 placeholder={format(setsToNotation(ex.sets)) || t.notationExample} />

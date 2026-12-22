@@ -4,14 +4,41 @@ App personal de entrenamiento para un solo usuario: fuerza (series, peso y reps)
 
 **App:** [app-seven-alpha-11.vercel.app](https://app-seven-alpha-11.vercel.app/) (con login: es de uso personal).
 
+| Hoy toca | Sesión en curso | Detalle |
+| --- | --- | --- |
+| <img src="docs/capturas/hoy-toca.png" width="240" alt="Pantalla Entrenar con la rutina que toca y el botón Empezar"> | <img src="docs/capturas/sesion.png" width="240" alt="Grilla de series con lo hecho la vez anterior, un récord marcado y el temporizador de descanso"> | <img src="docs/capturas/detalle.png" width="240" alt="Detalle de una sesión guardada con las series de cada ejercicio"> |
+
+Los datos de las capturas son inventados.
+
+## Qué hace
+
+- **Arma la sesión del día** según el orden de tus rutinas, con lo que hiciste la vez anterior al lado de cada serie. Repetir una serie es tildarla.
+- **Avisa los récords** en el momento y arranca el descanso al tildar.
+- **Entiende notación corta:** `8-6-4 x 20` son tres series con 20 kg.
+- **Registra lo demás:** actividades con campos a medida (minutos, km, rondas), peso corporal y pasos.
+- **Se instala en el celular** como una app y exporta todos los datos a JSON o CSV.
+- Español e inglés, tema claro y oscuro.
+
+En camino: sugerencias de progresión y estadísticas.
+
 ## Stack
 
 - React 19 + TypeScript + Vite, React Router
 - Supabase: Postgres, Auth (email + contraseña) y Row Level Security
+- vite-plugin-pwa para instalarla en el celular
 - Vitest para la lógica de dominio
 - Vercel para el hosting
 
-No hay backend propio: el navegador habla directo con Supabase usando la clave publicable, y RLS hace que cada usuario vea solo sus filas. La especificación completa está en [`docs/especificacion.md`](docs/especificacion.md).
+## Decisiones técnicas
+
+- **Sin backend propio.** El navegador habla directo con Supabase usando la clave publicable. La seguridad está en Postgres: Row Level Security en todas las tablas, con una política por operación, hace que cada usuario acceda solo a sus filas.
+- **Una fila por serie.** La notación `8-6-4 x 20` existe solo en la pantalla; en la base son tres filas. Así los récords y las estadísticas salen de datos, no de interpretar texto.
+- **Lógica pura y testeada.** El parser de series, los récords, el ciclo de rutinas y la exportación son funciones sin React ni Supabase, en [`app/src/lib`](app/src/lib), con sus tests al lado.
+- **Pensada para la mala señal del gym.** La sesión en curso se guarda en el dispositivo con cada cambio y se borra recién cuando la base confirma. Reintentar un guardado pisa la misma sesión, no la duplica.
+- **Los datos no quedan en la caché.** El service worker guarda solo los archivos de la app, nunca las respuestas de Supabase.
+- **Pocas dependencias.** Los textos en dos idiomas son un diccionario propio, y TypeScript no compila si a uno le falta una clave.
+
+La especificación completa está en [`docs/especificacion.md`](docs/especificacion.md).
 
 ## Tu propia copia
 
