@@ -5,6 +5,6 @@ Rama: `feat/progression`.
 
 - [x] **`feat: add double progression logic`**
   `lib/progression.ts` con un test por regla.
-- [ ] **`feat: show today's target in workout grid`**
+- [x] **`feat: show today's target in workout grid`**
   Objetivo de peso y reps por ejercicio; se acepta con un toque.
 - [ ] **`docs: close increment 7`**

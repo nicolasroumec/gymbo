@@ -1,7 +1,8 @@
+import { setText, type DraftSet } from './draft'
 import { previousSets, type PastSet } from './previous'
 
-// Lo que sugiere la progresión para una serie. set_number la une con la fila de la grilla, como "Anterior".
-export type Target = { set_number: number; weight_kg: number | null; reps: number }
+// Lo que sugiere la progresión para una serie. Tiene la forma de NotationSet, para mostrarla con format().
+export type Target = { reps: number; seconds: null; weight_kg: number | null }
 
 export type RepRange = { rep_min?: number | null; rep_max?: number | null }
 
@@ -10,12 +11,13 @@ export function weightStep(exercise: { equipment: string | null; weight_step: nu
   return exercise.weight_step ?? (exercise.equipment === 'machine' ? 5 : 2.5)
 }
 
-type WorkSet = { set_number: number; weight_kg: number | null; reps: number }
+// Tipos de serie que cuentan para la progresión.
+const isWorkType = (type: string | undefined) => type === undefined || type === 'normal' || type === 'failure'
 
-// Series que cuentan: normales y al fallo, por reps. Peso 0 = sin peso.
-function workSets(sets: PastSet[]): WorkSet[] {
-  return sets.flatMap(({ set_type, reps, set_number, weight_kg }) =>
-    reps != null && (set_type === 'normal' || set_type === 'failure') ? [{ set_number, reps, weight_kg: weight_kg || null }] : [],
+// Series que cuentan, por reps. Peso 0 = sin peso.
+function workSets(sets: PastSet[]): Target[] {
+  return sets.flatMap(({ set_type, reps, weight_kg }) =>
+    reps != null && isWorkType(set_type) ? [{ reps, seconds: null, weight_kg: weight_kg || null }] : [],
   )
 }
 
@@ -56,7 +58,7 @@ export function progressionTargets(
   const { workout_id, routine_id } = lastSets[0]
   const earlier = history.filter((s) => s.workout_id !== workout_id && s.routine_id === routine_id)
   const before = workSets(previousSets(earlier, routine_id).get(exerciseId) ?? [])
-  const missed = (sets: WorkSet[]) => sets.some((s) => s.reps < min)
+  const missed = (sets: Target[]) => sets.some((s) => s.reps < min)
   if (weighted && missed(last) && missed(before)) {
     return last.map((s) =>
       s.weight_kg == null ? s : { ...s, weight_kg: lowerWeight(s.weight_kg, step), reps: Math.max(s.reps, min) },
@@ -67,4 +69,15 @@ export function progressionTargets(
   const fewest = Math.min(...last.map((s) => s.reps))
   const next = last.find((s) => s.reps < max) ?? last.find((s) => s.reps === fewest)
   return last.map((s) => (s === next ? { ...s, reps: s.reps + 1 } : s))
+}
+
+// Aceptar el objetivo: completa kg y reps de las series sin tildar. Se unen por orden entre las que cuentan,
+// así un calentamiento de más o de menos no corre los números. No tilda nada.
+export function acceptTargets(sets: DraftSet[], targets: Target[]): DraftSet[] {
+  let next = 0
+  return sets.map((s) => {
+    if (!isWorkType(s.set_type)) return s
+    const target = targets[next++]
+    return s.done || !target ? s : { ...s, ...setText(target) }
+  })
 }

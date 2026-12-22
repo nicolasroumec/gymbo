@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PastSet } from './previous'
-import { progressionTargets, weightStep } from './progression'
+import { acceptTargets, progressionTargets, weightStep } from './progression'
 
 type Row = [weight: number | null, reps: number | null, type?: string]
 
@@ -71,11 +71,11 @@ describe('regla 3: mismo peso, una rep más', () => {
 })
 
 describe('qué se tiene en cuenta', () => {
-  it('ignora calentamiento, drop, rest-pause y tiempo, y conserva el número de serie', () => {
+  it('ignora calentamiento, drop, rest-pause y tiempo', () => {
     const history = session(1, [[10, 5, 'warmup'], [20, 12], [20, 12, 'failure'], [15, 4, 'drop'], [20, 3, 'rest_pause'], [null, null]])
     expect(progressionTargets(history, 'press', 'A', range, 2.5)).toEqual([
-      { set_number: 2, weight_kg: 22.5, reps: 8 },
-      { set_number: 3, weight_kg: 22.5, reps: 8 },
+      { reps: 8, seconds: null, weight_kg: 22.5 },
+      { reps: 8, seconds: null, weight_kg: 22.5 },
     ])
   })
   it('prefiere la última sesión de la rutina, como Anterior', () => {
@@ -88,5 +88,24 @@ describe('qué se tiene en cuenta', () => {
     expect(targets(session(1, [[20, 10]]), 2.5, {})).toBeNull()
     expect(targets([])).toBeNull()
     expect(targets(session(1, [[10, 10, 'warmup']]))).toBeNull()
+  })
+})
+
+describe('acceptTargets', () => {
+  const target = (weight_kg: number | null, reps: number) => ({ reps, seconds: null, weight_kg })
+
+  it('completa las series sin tildar por orden, salteando el calentamiento, y no las tilda', () => {
+    const sets = [
+      { kg: '10', reps: '5', done: false, set_type: 'warmup' as const },
+      { kg: '20', reps: '9', done: true },
+      { kg: '', reps: '', done: false, notes: 'lento' },
+      { kg: '', reps: '', done: false },
+    ]
+    expect(acceptTargets(sets, [target(22.5, 8), target(22.5, 9)])).toEqual([
+      sets[0], sets[1], { kg: '22,5', reps: '9', done: false, notes: 'lento' }, sets[3],
+    ])
+  })
+  it('sin peso deja kg vacío', () => {
+    expect(acceptTargets([{ kg: '', reps: '', done: false }], [target(null, 10)])).toEqual([{ kg: '', reps: '10', done: false }])
   })
 })

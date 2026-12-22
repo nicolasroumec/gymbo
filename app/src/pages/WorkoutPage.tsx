@@ -9,6 +9,7 @@ import {
 } from '../lib/draft'
 import { previousSets, type PastSet } from '../lib/previous'
 import { nextRoutine } from '../lib/cycle'
+import { acceptTargets, progressionTargets, weightStep } from '../lib/progression'
 import { sessionRecords, type RecordSet } from '../lib/records'
 import { format, parse } from '../lib/sets'
 import { formatTimestamp } from '../lib/video'
@@ -238,6 +239,7 @@ export default function WorkoutPage() {
       {draft.exercises.map((ex, i) => {
         const info = catalog.find((c) => c.id === ex.exercise_id)
         const prev = previous.get(ex.exercise_id) ?? []
+        const targets = info ? progressionTargets(past, ex.exercise_id, draft.routine_id ?? null, ex, weightStep(info)) : null
         const noted = ex.sets.filter((s) => s.notes?.trim()).length
         const exRecords = records.filter((r) => r.exercise_id === ex.exercise_id)
         const isRecord = sessionRecords(exRecords, ex.sets.map((s) => {
@@ -249,6 +251,12 @@ export default function WorkoutPage() {
             {ex.superset && <p className="tag">{t.superset} {ex.superset}</p>}
             <h2>{info?.name}</h2>
             {repTarget(ex) && <p className="muted">{t.target}: {ex.sets.length} × {repTarget(ex)} {t.reps.toLowerCase()}</p>}
+            {targets && ex.sets.some((s) => !s.done) && (
+              <button type="button" className="secondary use-target" onClick={() => updateExercise(i, { sets: acceptTargets(ex.sets, targets) })}>
+                <span>{t.todayTarget}: <strong>{format(targets)}</strong></span>
+                <span>{t.useTarget}</span>
+              </button>
+            )}
             {info?.notes && <p className="muted">{info.notes}</p>}
             <div className="actions compact">
               <select aria-label={t.tempo} value={ex.tempo ?? ''}
