@@ -11,7 +11,7 @@ export type SetType = (typeof SET_TYPES)[number]
 export const TEMPOS = ['slow', 'explosive', 'pause'] as const
 export type Tempo = (typeof TEMPOS)[number]
 
-export type DraftSet = { kg: string; reps: string; done: boolean; set_type?: SetType }
+export type DraftSet = { kg: string; reps: string; done: boolean; set_type?: SetType; notes?: string }
 // tempo va por ejercicio (como lo anotaba el Excel) y se guarda en cada serie; superset = mismo número, se muestran juntos.
 // rest_s, rep_min y rep_max vienen de la receta de la rutina (si la sesión salió de una).
 export type DraftExercise = {
@@ -77,9 +77,9 @@ export function readSet(s: DraftSet): NotationSet | null {
   return { reps: amount[2] ? null : n, seconds: amount[2] ? n : null, weight_kg: kg }
 }
 
-// Atajo de notación: las series escritas reemplazan la grilla, tildadas. Cada fila conserva su tipo.
+// Atajo de notación: las series escritas reemplazan la grilla, tildadas. Cada fila conserva su tipo y su nota.
 export function setsFromNotation(current: DraftSet[], parsed: NotationSet[]): DraftSet[] {
-  return parsed.map((p, i) => ({ ...setText(p), done: true, set_type: current[i]?.set_type ?? 'normal' }))
+  return parsed.map((p, i) => ({ ...setText(p), done: true, set_type: current[i]?.set_type ?? 'normal', notes: current[i]?.notes }))
 }
 
 // La grilla como notación (para verla como texto): solo las filas con datos válidos.
@@ -105,6 +105,7 @@ export type SetRow = {
   set_type: SetType
   tempo: Tempo | null
   superset_group: number | null
+  notes: string | null
 }
 
 // Filas de workout_sets a guardar: solo las series tildadas, numeradas de nuevo desde 1 en cada ejercicio.
@@ -124,6 +125,7 @@ export function draftToRows(draft: Draft): { rows: SetRow[] } | { error: keyof T
         set_type: s.set_type ?? 'normal',
         tempo: ex.tempo ?? null,
         superset_group: ex.superset ?? null,
+        notes: s.notes?.trim() || null,
       })
     }
   }
@@ -143,7 +145,7 @@ export function workoutToDraft(workout_id: string, date: string, sets: SavedSet[
       exercises.push({ exercise_id: s.exercise_id, tempo: s.tempo as Tempo | null, superset: s.superset_group, sets: [] })
       lastPosition = s.position
     }
-    exercises[exercises.length - 1].sets.push({ ...setText(s), done: true, set_type: s.set_type as SetType })
+    exercises[exercises.length - 1].sets.push({ ...setText(s), done: true, set_type: s.set_type as SetType, notes: s.notes ?? undefined })
   }
   return { workout_id, date, exercises, editing: true, routine_id }
 }

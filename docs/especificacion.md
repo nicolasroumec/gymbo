@@ -101,7 +101,7 @@ Tomado de Hevy, Strong y Liftosaur. Cada ejercicio de la sesión es una tarjeta 
 - **Tipo de serie:** tocando el número de serie se elige `C` calentamiento, `D` drop, `F` fallo, `RP` rest-pause. Va por serie, no por ejercicio.
 - **Atajo de notación:** un campo de texto por ejercicio acepta la notación del Excel (`8-6-4 x 20`) y rellena la grilla. Al editar, la grilla se puede ver como texto con `format`.
 - **Al tildar ✓:** arranca el temporizador de descanso (`rest_s` de la receta, 90 s si no hay; ±15 s), y si la serie supera un récord se marca 🏆 en el momento.
-- **Nota fija** del ejercicio (`exercises.notes`) arriba de la grilla; **nota de la serie** en `workout_sets.notes` (pendiente: no entra en 360 px, se verá en el incremento 8).
+- **Nota fija** del ejercicio (`exercises.notes`) arriba de la grilla; **nota de la serie** (`workout_sets.notes`) debajo de la grilla, plegada en "Notas por serie", con un campo por serie.
 - **Teclado:** inputs con `inputMode="decimal"` (kg) y `"numeric"` (reps) para que el celular abra el teclado numérico.
 
 ## Notación de series y tipos de serie

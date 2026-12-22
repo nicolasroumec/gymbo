@@ -7,7 +7,7 @@ Rama: `feat/pwa`.
   `vite-plugin-pwa`: ícono, nombre Gymbo, pantalla completa, caché de la app (no de los datos).
 - [x] **`feat: add JSON and CSV export logic`**
   `lib/export.ts` y test. Lectura paginada de a 1000 filas; si falla una tabla, no hay respaldo.
-- [ ] **`feat: add export page and set notes`**
+- [x] **`feat: add export page and set notes`**
   Exportar: un JSON con todas las tablas; CSV de una tabla a elección, con `;` y coma decimal.
   Nota por serie (`workout_sets.notes`) debajo de la grilla, con un botón por ejercicio.
 - [ ] **`docs: add portfolio README and close increment 8`**

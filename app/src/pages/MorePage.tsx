@@ -4,7 +4,6 @@ import { supabase } from '../lib/supabase'
 import { useI18n, type Lang } from '../lib/i18n'
 import { applyTheme, loadTheme, type Theme } from '../lib/theme'
 
-// Exportar se suma en el incremento 8.
 export default function MorePage() {
   const { t, lang, setLang } = useI18n()
   const [theme, setTheme] = useState(loadTheme)
@@ -28,6 +27,7 @@ export default function MorePage() {
         <Link to="/mas/ejercicios">{t.exercises}</Link>
         <Link to="/mas/grupos">{t.muscleGroups}</Link>
         <Link to="/mas/actividades">{t.activityTypes}</Link>
+        <Link to="/mas/exportar">{t.export}</Link>
       </nav>
       <div className="settings">
         <label>

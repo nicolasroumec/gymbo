@@ -19,7 +19,7 @@ export default function WorkoutDetailPage() {
   useEffect(() => {
     supabase
       .from('workouts')
-      .select('id, date, routine_id, routines(name), workout_sets(exercise_id, position, set_number, reps, seconds, weight_kg, set_type, tempo, superset_group, exercises(name))')
+      .select('id, date, routine_id, routines(name), workout_sets(exercise_id, position, set_number, reps, seconds, weight_kg, set_type, tempo, superset_group, notes, exercises(name))')
       .eq('id', id!)
       .single()
       .then(({ data, error }) => {
@@ -65,6 +65,7 @@ export default function WorkoutDetailPage() {
             {(ex.tempo || special.length > 0) && (
               <p className="muted">{[ex.tempo && t[`tempo_${ex.tempo}`], ...special].filter(Boolean).join(' · ')}</p>
             )}
+            {ex.sets.map((s, j) => s.notes && <p key={j} className="muted">{t.setNumber} {j + 1}: {s.notes}</p>)}
           </section>
         )
       })}
