@@ -1,6 +1,7 @@
 # Datos personales: historial en Excel y exports
 docs/*.xlsx
 *.export.json
+*.export.csv
 
 # Claude Code: preferencias personales
 CLAUDE.local.md
