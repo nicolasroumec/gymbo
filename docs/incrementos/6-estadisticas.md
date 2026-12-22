@@ -5,7 +5,7 @@ Rama: `feat/stats`.
 
 - [x] **`feat: add strength stats calculations`**
   `lib/stats.ts`: 1RM Epley, volumen, peso máximo por sesión. Tests.
-- [ ] **`feat: add weekly sets by muscle group and monthly frequency`**
+- [x] **`feat: add weekly sets by muscle group and monthly frequency`**
   Se suma a `lib/stats.ts`, con tests.
 - [ ] **`feat: add SVG line and bar charts`**
   `components/LineChart.tsx` y `components/BarChart.tsx`.
