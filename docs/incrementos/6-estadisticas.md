@@ -3,7 +3,7 @@
 Alcance y criterios: [especificación, incremento 6](../especificacion.md#6-estadísticas).
 Rama: `feat/stats`.
 
-- [ ] **`feat: add strength stats calculations`**
+- [x] **`feat: add strength stats calculations`**
   `lib/stats.ts`: 1RM Epley, volumen, peso máximo por sesión. Tests.
 - [ ] **`feat: add weekly sets by muscle group and monthly frequency`**
   Se suma a `lib/stats.ts`, con tests.
