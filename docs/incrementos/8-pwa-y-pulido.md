@@ -10,10 +10,10 @@ Rama: `feat/pwa`.
 - [x] **`feat: add export page and set notes`**
   Exportar: un JSON con todas las tablas; CSV de una tabla a elección, con `;` y coma decimal.
   Nota por serie (`workout_sets.notes`) debajo de la grilla, con un botón por ejercicio.
-- [ ] **`docs: add portfolio README and close increment 8`**
-  Capturas con datos inventados (Supabase local), decisiones técnicas y cierre.
+- [x] **`docs: add portfolio README and close increment 8`**
+  Capturas con datos inventados (Supabase simulado), decisiones técnicas y cierre.
 
-👤 Antes del cierre: instalar la app en el teléfono y descargar un respaldo.
+👤 Pendiente: instalar la app en el teléfono y descargar un respaldo. Cuando se cumpla, tildar el criterio en la especificación y sacar "(falta instalarla y bajar un respaldo)" de la tabla Estado.
 
 **Decidido en el camino:**
 - La versión nueva se aplica al volver a abrir la app, sin recargar en medio de una sesión.

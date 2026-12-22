@@ -13,8 +13,8 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 4. Planes y splits | Terminado (falta probarlo en el gym) |
 | 5. Importador de Excels | Descartado |
 | 6. Estadísticas | Pendiente |
-| 7. Progresión | Pendiente |
-| 8. PWA y pulido | Pendiente (próximo) |
+| 7. Progresión | Pendiente (próximo) |
+| 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
 
 ## Objetivo y alcance
 
@@ -130,7 +130,7 @@ Ida y vuelta obligatoria: `format(parse(x))` devuelve la forma canónica de `x` 
 
 Cada incremento termina publicado y usable desde el celular. Se trabaja uno a la vez (`/incremento N`): al empezar se revisa este plan y se ajusta. Al cerrar uno: tildar sus criterios y actualizar la tabla **Estado**.
 
-**Orden:** después del incremento 3 se adelantó Planes y splits (ahora 4), porque no depende del historial y se usa en el gym desde el primer día. El importador (5) se descartó: el registro arranca de cero en la app. Sigue PWA y pulido (8), que sirve desde el primer día (app instalada y respaldo); Progresión (7) y Estadísticas (6) van después, cuando haya sesiones cargadas.
+**Orden:** después del incremento 3 se adelantó Planes y splits (ahora 4), porque no depende del historial y se usa en el gym desde el primer día. El importador (5) se descartó: el registro arranca de cero en la app. Después se adelantó PWA y pulido (8), que sirve desde el primer día (app instalada y respaldo). Siguen Progresión (7) y Estadísticas (6), cuando haya sesiones cargadas.
 
 **Commits:** cada incremento tiene su plan de commits en `docs/incrementos/N-*.md`, en una rama propia que se mergea a `main` al cerrar. Cada commit deja `npm run check` en verde y la app funcionando. El orden va de lógica pura con tests a pantallas, y termina con `docs: close increment N`.
 
@@ -225,10 +225,11 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 
 ### 8. PWA y pulido
 - Dependencia nueva: `vite-plugin-pwa`, prevista en el stack. Ícono, nombre Gymbo, pantalla completa, caché de la app.
-- `lib/export.ts`: todas las tablas a JSON y a CSV. Test.
-- Pantalla Exportar en Más.
+- La caché guarda la app, no los datos: sin señal abre, pero no muestra nada de Supabase. La versión nueva se aplica al volver a abrirla.
+- `lib/export.ts`: todas las tablas a un JSON, o una tabla a CSV (`;`, coma decimal y nombres al lado de los ids). Sin `user_id`; si falla la lectura de una tabla, no se genera el archivo. Test.
+- `ExportPage` (en Más). Restaurar un respaldo desde la app queda afuera.
 - Nota por serie (`workout_sets.notes`) en la pantalla de carga, sin romper la grilla en 360 px.
-- README de portfolio: capturas o GIF con datos inventados, decisiones técnicas (RLS, una fila por serie, lógica pura testeada).
+- README de portfolio: capturas con datos inventados (`docs/capturas/`), decisiones técnicas (RLS, una fila por serie, lógica pura testeada).
 - [ ] Se usa como app del teléfono y hay un respaldo descargado.
 
 ## Estadísticas y progresión
