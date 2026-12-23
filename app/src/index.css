@@ -548,3 +548,63 @@ a.button.secondary {
 .card.today p {
   margin: 0;
 }
+
+/* Gráficos SVG. ponytail: el texto escala con el ancho, por eso el tope; medir con ResizeObserver si hace falta más grande */
+.chart {
+  max-width: 480px;
+  margin: 0 0 24px;
+}
+
+.chart figcaption {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.chart strong {
+  font-size: 16px;
+  color: var(--text);
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  touch-action: pan-y; /* deslizar al costado elige un dato; hacia arriba o abajo mueve la página */
+}
+
+.chart text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.chart .gridline {
+  stroke: var(--border);
+}
+
+.chart .cursor {
+  stroke: var(--muted);
+}
+
+.chart polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.chart circle,
+.chart rect {
+  fill: var(--accent);
+}
+
+.chart circle.selected {
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.chart rect:not(.selected) {
+  opacity: 0.6;
+}
