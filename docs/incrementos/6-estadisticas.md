@@ -15,4 +15,4 @@ Rama: `feat/stats`.
   Tabla de series por semana (últimas 4, por bloque y grupo), barras de volumen del grupo elegido y tabla mensual (12 meses).
 - [x] **`feat: add rope, body weight and steps charts`**
   Soga = cualquier actividad con rondas: tiempo de salto y rondas (saltos y mejor tanda si están). Período propio, arranca en 3 meses.
-- [ ] **`docs: close increment 6`**
+- [x] **`docs: close increment 6`**

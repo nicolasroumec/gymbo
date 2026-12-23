@@ -12,7 +12,7 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 3. Actividades y cuerpo | Terminado (falta la semana de prueba) |
 | 4. Planes y splits | Terminado (falta probarlo en el gym) |
 | 5. Importador de Excels | Descartado |
-| 6. Estadísticas | Pendiente (próximo) |
+| 6. Estadísticas | Terminado (falta probarlo con datos reales) |
 | 7. Progresión | Terminado (falta probarlo con datos reales) |
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
 
@@ -64,7 +64,7 @@ Variables de entorno (en `app/.env.local`, ver `app/.env.example`): `VITE_SUPABA
 
 ## Modelo de datos
 
-Diez tablas y una vista. La unidad mínima es la **serie**: una fila por serie, así las estadísticas salen con SQL y no hay que reinterpretar texto.
+Diez tablas. La unidad mínima es la **serie**: una fila por serie, así las estadísticas salen con SQL y no hay que reinterpretar texto.
 
 | Tabla | Campos clave | Notas |
 | --- | --- | --- |
@@ -78,7 +78,6 @@ Diez tablas y una vista. La unidad mínima es la **serie**: una fila por serie, 
 | `activities` | date, activity_type_id, minutes, km, rounds, work_s, rest_s, jumps, best_streak, notes | Todos los campos opcionales; la pantalla muestra solo los `fields` del tipo. Soga: tiempo de salto = `rounds` × `work_s`; total = salto + (`rounds` − 1) × `rest_s` (después de la última ronda no hay descanso). Borrar un tipo con actividades está bloqueado (`on delete restrict`) |
 | `body_weights` | date, kg | Pesajes |
 | `daily_steps` | date, steps | Único por usuario y fecha |
-| `personal_records` | vista (pendiente) | Desde `workout_sets`: mejor peso, mejor 1RM estimado y más reps por ejercicio. Hasta el incremento 6 los récords se calculan en `lib/records.ts` |
 
 **Reglas comunes:**
 
@@ -214,8 +213,8 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 
 ### 6. Estadísticas
 - `lib/stats.ts`: 1RM Epley, volumen, peso máximo por sesión, series semanales por grupo muscular, frecuencia mensual por tipo. Tests.
-- `components/LineChart.tsx` y `components/BarChart.tsx` en SVG propio.
-- `StatsPage`: progreso por ejercicio (elegís ejercicio y período), récords, tabla mensual, volumen semanal por grupo, soga, peso corporal y pasos.
+- `components/LineChart.tsx` y `components/BarChart.tsx` en SVG propio, sobre `ChartFrame.tsx`; escalas en `lib/chart.ts`. Tocar un dato (o las flechas) muestra su valor y fecha.
+- `StatsPage`: progreso por ejercicio (elegís ejercicio y período), récords de todo el historial, series y volumen semanales por bloque y grupo, tabla mensual, soga (cualquier actividad con rondas), peso corporal y pasos. Abre en el ejercicio cargado más recientemente.
 - [ ] "¿Mejoré en press plano este año?" se responde en dos toques.
 
 ### 7. Progresión
