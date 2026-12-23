@@ -55,6 +55,7 @@ export type Database = {
           user_id: string
           work_s: number | null
         }
+        ComputedFields: never
         Insert: {
           activity_type_id: string
           best_streak?: number | null
@@ -104,6 +105,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           created_at?: string
@@ -130,6 +132,7 @@ export type Database = {
           kg: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -154,6 +157,7 @@ export type Database = {
           steps: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -184,6 +188,7 @@ export type Database = {
           video_url: string | null
           weight_step: number | null
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           created_at?: string
@@ -229,6 +234,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           block?: string
@@ -262,6 +268,7 @@ export type Database = {
           target_sets: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           default_set_type?: string
@@ -317,6 +324,7 @@ export type Database = {
           position: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -354,6 +362,7 @@ export type Database = {
           weight_kg: number | null
           workout_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           exercise_id: string
@@ -412,6 +421,7 @@ export type Database = {
           routine_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -440,24 +450,7 @@ export type Database = {
       }
     }
     Views: {
-      personal_records: {
-        Row: {
-          best_e1rm_kg: number | null
-          best_weight_kg: number | null
-          exercise_id: string | null
-          most_reps: number | null
-          user_id: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "workout_sets_exercise_id_user_id_fkey"
-            columns: ["exercise_id", "user_id"]
-            isOneToOne: false
-            referencedRelation: "exercises"
-            referencedColumns: ["id", "user_id"]
-          },
-        ]
-      }
+      [_ in never]: never
     }
     Functions: {
       [_ in never]: never

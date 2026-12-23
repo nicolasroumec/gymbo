@@ -17,10 +17,9 @@ Los datos de las capturas son inventados.
 - **Avisa los récords** en el momento y arranca el descanso al tildar.
 - **Entiende notación corta:** `8-6-4 x 20` son tres series con 20 kg.
 - **Registra lo demás:** actividades con campos a medida (minutos, km, rondas), peso corporal y pasos.
+- **Muestra el progreso:** 1RM estimado, peso y volumen por ejercicio, récords, series por grupo muscular y sesiones por mes, con gráficos en SVG propio.
 - **Se instala en el celular** como una app y exporta todos los datos a JSON o CSV.
 - Español e inglés, tema claro y oscuro.
-
-En camino: estadísticas.
 
 ## Stack
 
