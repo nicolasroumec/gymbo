@@ -105,3 +105,23 @@ export function monthlyFrequency(entries: FrequencyEntry[], today: string): Mont
   }
   return [...months].map(([month, counts]) => ({ month, counts }))
 }
+
+// Fecha desde la que se muestra un período de los últimos N meses. null = todo.
+export function periodStart(today: string, months: number | null): string | null {
+  if (months == null) return null
+  const d = localDate(today)
+  d.setMonth(d.getMonth() - months)
+  return d.toLocaleDateString('sv')
+}
+
+export type Metric = 'weight' | 'oneRepMax' | 'volume' | 'reps'
+
+// Puntos de una métrica para el gráfico: sin las sesiones donde no aplica ni las anteriores a `since`.
+export function metricPoints(stats: SessionStats[], metric: Metric, since: string | null): { date: string; value: number }[] {
+  return stats.flatMap((s) => {
+    const value = s[metric]
+    if (value == null || (since != null && s.date < since)) return []
+    // El 1RM es una estimación: más de un decimal es precisión falsa.
+    return [{ date: s.date, value: metric === 'oneRepMax' ? Math.round(value * 10) / 10 : value }]
+  })
+}

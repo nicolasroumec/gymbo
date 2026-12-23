@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyFrequency, sessionStats, weeklyByGroup, weekStart, type GroupSet, type StatSet } from './stats'
+import { metricPoints, monthlyFrequency, periodStart, sessionStats, weeklyByGroup, weekStart, type GroupSet, type StatSet } from './stats'
 
 // Datos inventados.
 const set = (day: number, weight_kg: number | null, reps: number | null, extra: Partial<StatSet> = {}): StatSet => ({
@@ -105,5 +105,28 @@ describe('monthlyFrequency', () => {
   it('una fecha futura no rompe; sin datos no hay meses', () => {
     expect(monthlyFrequency([{ date: '2026-03-01', type: 'gym' }], '2026-02-10').map((m) => m.month)).toEqual(['2026-02', '2026-03'])
     expect(monthlyFrequency([], '2026-02-10')).toEqual([])
+  })
+})
+
+describe('periodStart', () => {
+  it('resta meses, también cruzando el año; null = todo', () => {
+    expect(periodStart('2026-02-10', 3)).toBe('2025-11-10')
+    expect(periodStart('2026-02-10', 12)).toBe('2025-02-10')
+    expect(periodStart('2026-02-10', null)).toBeNull()
+  })
+})
+
+describe('metricPoints', () => {
+  const stats = sessionStats([set(1, 20, 8), set(2, 25, 10), set(3, null, 12)])
+
+  it('saltea las sesiones donde la métrica no aplica y redondea el 1RM', () => {
+    expect(metricPoints(stats, 'oneRepMax', null)).toEqual([
+      { date: '2026-01-01', value: 25.3 }, // 25,333
+      { date: '2026-01-02', value: 33.3 },
+    ])
+  })
+
+  it('recorta desde la fecha, incluyéndola', () => {
+    expect(metricPoints(stats, 'reps', '2026-01-02').map((p) => p.value)).toEqual([10, 12])
   })
 })

@@ -401,8 +401,8 @@ form.rows {
   background: var(--bg);
 }
 
-/* Notas por serie: plegadas, un campo por serie debajo de la grilla */
-.set-notes summary {
+/* Contenido plegado (notas por serie, récords por peso) */
+summary {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -411,12 +411,12 @@ form.rows {
   cursor: pointer;
 }
 
-.set-notes summary::before {
+summary::before {
   content: '+';
   width: 1em;
 }
 
-.set-notes[open] summary::before {
+details[open] summary::before {
   content: '−';
 }
 
