@@ -11,6 +11,7 @@ Rama: `feat/stats`.
   `components/LineChart.tsx` y `components/BarChart.tsx`, sobre `ChartFrame.tsx` (eje y dato elegido). Escalas en `lib/chart.ts`, con tests.
 - [x] **`feat: add exercise progress and records to stats page`**
   `StatsPage`: abre en el último ejercicio hecho y los últimos 12 meses. Récords de todo el historial.
-- [ ] **`feat: add monthly table and weekly volume by group`**
+- [x] **`feat: add monthly table and weekly volume by group`**
+  Tabla de series por semana (últimas 4, por bloque y grupo), barras de volumen del grupo elegido y tabla mensual (12 meses).
 - [ ] **`feat: add rope, body weight and steps charts`**
 - [ ] **`docs: close increment 6`**

@@ -198,6 +198,11 @@ const es = {
   noRecords: 'Todavía no hay récords de este ejercicio.',
   repsByWeight: 'Más reps con cada peso',
   noWeight: 'Sin peso',
+  weeklySets: 'Series por semana',
+  weeklySetsHint: 'Cada columna es la semana que empieza ese lunes. Sin calentamiento.',
+  weeklyVolume: 'Volumen por semana',
+  monthlySessions: 'Sesiones por mes',
+  gym: 'Gimnasio',
 }
 
 export type Texts = typeof es
@@ -400,6 +405,11 @@ const en: Texts = {
   noRecords: 'No records for this exercise yet.',
   repsByWeight: 'Most reps at each weight',
   noWeight: 'No weight',
+  weeklySets: 'Sets per week',
+  weeklySetsHint: 'Each column is the week starting that Monday. Warm-ups not included.',
+  weeklyVolume: 'Volume per week',
+  monthlySessions: 'Sessions per month',
+  gym: 'Gym',
 }
 
 export type Lang = 'es' | 'en'

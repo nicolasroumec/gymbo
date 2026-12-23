@@ -1,8 +1,22 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
+import { localDate } from '../lib/history'
+import { BLOCKS } from '../lib/muscleGroups'
 import { computeRecords } from '../lib/records'
-import { metricPoints, periodStart, sessionStats, type Metric, type StatSet } from '../lib/stats'
+import {
+  metricPoints,
+  monthlyFrequency,
+  periodStart,
+  sessionStats,
+  weeklyByGroup,
+  weekStart,
+  type FrequencyEntry,
+  type GroupSet,
+  type Metric,
+  type StatSet,
+} from '../lib/stats'
+import BarChart from '../components/BarChart'
 import LineChart from '../components/LineChart'
 
 type ExerciseOption = { id: string; name: string; workout_sets: { created_at: string }[] }
@@ -12,23 +26,41 @@ const today = () => new Date().toLocaleDateString('sv')
 const PERIODS = { '3': 3, '12': 12, all: null }
 type Period = keyof typeof PERIODS
 
-// Todas las series de un ejercicio, de a 1000 (el tope de filas por consulta de Supabase). null = error.
+// Todas las filas de una consulta, de a 1000 (el tope por consulta de Supabase). null = error.
+async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null }>): Promise<T[] | null> {
+  const rows: T[] = []
+  for (;;) {
+    const { data } = await page(rows.length, rows.length + 999) // con error, data viene null
+    if (!data) return null
+    rows.push(...data)
+    if (data.length < 1000) return rows
+  }
+}
+
 async function fetchSets(exerciseId: string): Promise<StatSet[] | null> {
-  const sets: StatSet[] = []
-  for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase
+  const rows = await fetchAll((from, to) =>
+    supabase
       .from('workout_sets')
       .select('workout_id, reps, weight_kg, set_type, workouts!inner(date, created_at)')
       .eq('exercise_id', exerciseId)
       .order('id')
-      .range(from, from + 999)
-    if (error) return null
-    sets.push(...data.map(({ workouts, ...s }) => ({ ...s, date: workouts.date, workout_created_at: workouts.created_at })))
-    if (data.length < 1000) return sets
-  }
+      .range(from, to),
+  )
+  return rows && rows.map(({ workouts, ...s }) => ({ ...s, date: workouts.date, workout_created_at: workouts.created_at }))
 }
 
 export default function StatsPage() {
+  const { t } = useI18n()
+  return (
+    <>
+      <h1>{t.stats}</h1>
+      <ExerciseProgress />
+      <TrainingBalance />
+    </>
+  )
+}
+
+function ExerciseProgress() {
   const { t, lang } = useI18n()
   const [exercises, setExercises] = useState<ExerciseOption[] | null>(null)
   const [exerciseId, setExerciseId] = useState('')
@@ -77,7 +109,6 @@ export default function StatsPage() {
 
   return (
     <>
-      <h1>{t.stats}</h1>
       {error && <p role="alert" className="error">{t.loadError}</p>}
       {exercises?.length === 0 && <p className="muted">{t.noWorkouts}</p>}
 
@@ -127,5 +158,137 @@ export default function StatsPage() {
         </section>
       )}
     </>
+  )
+}
+
+type Group = { id: string; name: string; block: string }
+type Training = { groups: Group[]; sets: GroupSet[]; entries: FrequencyEntry[]; types: { id: string; name: string }[] }
+
+const GYM = 'gym'
+
+// Series de los últimos 3 meses (por grupo y por bloque) y sesiones de los últimos 12. null = error.
+async function fetchTraining(): Promise<Training | null> {
+  const weeksSince = weekStart(periodStart(today(), 3)!)
+  const monthsSince = periodStart(`${today().slice(0, 7)}-01`, 11)!
+  const [groups, sets, workouts, activities, types] = await Promise.all([
+    supabase.from('muscle_groups').select('id, name, block').order('name'),
+    fetchAll((from, to) =>
+      supabase
+        .from('workout_sets')
+        .select('reps, weight_kg, set_type, workouts!inner(date), exercises!inner(muscle_group_id)')
+        .gte('workouts.date', weeksSince)
+        .order('id')
+        .range(from, to),
+    ),
+    fetchAll((from, to) => supabase.from('workouts').select('date').gte('date', monthsSince).order('id').range(from, to)),
+    fetchAll((from, to) => supabase.from('activities').select('date, activity_type_id').gte('date', monthsSince).order('id').range(from, to)),
+    supabase.from('activity_types').select('id, name').order('name'),
+  ])
+  if (groups.error || types.error || !sets || !workouts || !activities) return null
+
+  const blockOf = new Map(groups.data.map((g) => [g.id, g.block]))
+  return {
+    groups: groups.data,
+    // Cada serie entra dos veces, por su grupo y por su bloque: las claves no chocan (uuid y 'push', 'pull'...).
+    sets: sets.flatMap(({ workouts, exercises, ...s }) =>
+      [exercises.muscle_group_id, blockOf.get(exercises.muscle_group_id) ?? 'other'].map((group) => ({ ...s, date: workouts.date, group })),
+    ),
+    entries: [...workouts.map((w) => ({ date: w.date, type: GYM })), ...activities.map((a) => ({ date: a.date, type: a.activity_type_id }))],
+    types: types.data,
+  }
+}
+
+function TrainingBalance() {
+  const { t, lang } = useI18n()
+  const [training, setTraining] = useState<Training | null>(null)
+  const [error, setError] = useState(false)
+  const [picked, setPicked] = useState('')
+
+  useEffect(() => {
+    fetchTraining().then((data) => (data ? setTraining(data) : setError(true)))
+  }, [])
+
+  if (error) return <p role="alert" className="error">{t.loadError}</p>
+  if (!training) return null
+
+  const weeks = weeklyByGroup(training.sets, today())
+  const used = (key: string) => weeks.some((w) => w.groups.has(key))
+  // Cada bloque seguido de sus grupos, solo los que tienen series.
+  const groupRows = BLOCKS.filter(used).flatMap((block) => [
+    { key: block as string, name: t[`block_${block}`], total: true },
+    ...training.groups.filter((g) => g.block === block && used(g.id)).map((g) => ({ key: g.id, name: g.name, total: false })),
+  ])
+  const chosen = picked || groupRows[0]?.key
+  const recentWeeks = weeks.slice(-4).reverse()
+
+  const months = monthlyFrequency(training.entries, today()).reverse()
+  const typeRows = [{ id: GYM, name: t.gym }, ...training.types].filter((type) => months.some((m) => m.counts.has(type.id)))
+
+  const dayMonth = (date: string, month: 'numeric' | 'short') => localDate(date).toLocaleDateString(lang, { day: 'numeric', month })
+
+  return (
+    <>
+      {groupRows.length > 0 && (
+        <section>
+          <h2>{t.weeklySets}</h2>
+          <p className="muted">{t.weeklySetsHint}</p>
+          <CountTable
+            label={t.weeklySets}
+            columns={recentWeeks.map((w) => dayMonth(w.week, 'numeric'))}
+            rows={groupRows.map((r) => ({ ...r, counts: recentWeeks.map((w) => w.groups.get(r.key)?.sets) }))}
+          />
+
+          <h2>{t.weeklyVolume}</h2>
+          <div className="filters">
+            <select aria-label={t.muscleGroups} value={chosen} onChange={(e) => setPicked(e.target.value)}>
+              {groupRows.map((r) => <option key={r.key} value={r.key}>{r.total ? r.name : `– ${r.name}`}</option>)}
+            </select>
+          </div>
+          <BarChart
+            key={chosen}
+            label={t.metric_volume}
+            unit="kg"
+            bars={weeks.map((w) => ({ label: dayMonth(w.week, 'short'), value: w.groups.get(chosen)?.volume ?? 0 }))}
+          />
+        </section>
+      )}
+
+      {typeRows.length > 0 && (
+        <section>
+          <h2>{t.monthlySessions}</h2>
+          <CountTable
+            label={t.monthlySessions}
+            columns={months.map((m) => localDate(`${m.month}-01`).toLocaleDateString(lang, { month: 'short', year: '2-digit' }))}
+            rows={typeRows.map((type) => ({ key: type.id, name: type.name, counts: months.map((m) => m.counts.get(type.id)) }))}
+          />
+        </section>
+      )}
+    </>
+  )
+}
+
+type CountRow = { key: string; name: string; total?: boolean; counts: (number | undefined)[] }
+
+// Tabla de cantidades por período. Si no entra, se desliza al costado con los nombres fijos.
+function CountTable({ label, columns, rows }: { label: string; columns: string[]; rows: CountRow[] }) {
+  return (
+    <div className="table" role="region" aria-label={label} tabIndex={0}>
+      <table>
+        <thead>
+          <tr>
+            <td />
+            {columns.map((c) => <th key={c} scope="col">{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.key} className={r.total ? 'total' : undefined}>
+              <th scope="row">{r.name}</th>
+              {columns.map((c, i) => <td key={c}>{r.counts[i] ?? '–'}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

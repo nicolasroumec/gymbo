@@ -608,3 +608,42 @@ a.button.secondary {
 .chart rect:not(.selected) {
   opacity: 0.6;
 }
+
+/* Tablas de cantidades: se deslizan al costado y la primera columna queda fija */
+.table {
+  overflow-x: auto;
+}
+
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 8px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+
+.table th {
+  font-weight: 400;
+}
+
+.table thead th {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.table tr > :first-child {
+  position: sticky;
+  left: 0;
+  text-align: left;
+  background: var(--bg);
+}
+
+.table .total > * {
+  font-weight: 700;
+}
