@@ -133,6 +133,8 @@ Cada incremento termina publicado y usable desde el celular. Se trabaja uno a la
 
 **Commits:** cada incremento tiene su plan de commits en `docs/incrementos/N-*.md`, en una rama propia que se mergea a `main` al cerrar. Cada commit deja `npm run check` en verde y la app funcionando. El orden va de lógica pura con tests a pantallas, y termina con `docs: close increment N`.
 
+**Versiones:** `app/package.json` tiene la versión (se ve en Más) y cada una publicada en `main` lleva su tag `vX.Y.Z`. Suma el último número un arreglo, el del medio una función nueva y el primero un cambio que obliga a tocar algo a mano en una copia existente (una migración, una variable). Se sube con `npm version patch|minor|major --no-git-tag-version` desde `app/`.
+
 Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación inferior fija: **Entrenar · Registrar · Historial · Estadísticas · Más** (Más = ejercicios, actividades, rutinas, exportar, salir).
 
 ### 0. Base

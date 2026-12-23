@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { version } from '../../package.json'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Lang } from '../lib/i18n'
@@ -49,6 +50,7 @@ export default function MorePage() {
         <button type="button" onClick={signOut}>
           {t.signOut}
         </button>
+        <p className="muted">{t.version} {version}</p>
       </div>
     </>
   )
