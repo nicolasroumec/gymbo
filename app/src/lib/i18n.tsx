@@ -203,6 +203,8 @@ const es = {
   weeklyVolume: 'Volumen por semana',
   monthlySessions: 'Sesiones por mes',
   gym: 'Gimnasio',
+  bodyAndCardio: 'Soga, peso y pasos',
+  rope_jumpMinutes: 'Tiempo de salto',
 }
 
 export type Texts = typeof es
@@ -410,6 +412,8 @@ const en: Texts = {
   weeklyVolume: 'Volume per week',
   monthlySessions: 'Sessions per month',
   gym: 'Gym',
+  bodyAndCardio: 'Rope, weight and steps',
+  rope_jumpMinutes: 'Jumping time',
 }
 
 export type Lang = 'es' | 'en'

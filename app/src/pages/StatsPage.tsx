@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useI18n } from '../lib/i18n'
+import { ROPE_METRICS, ropePoints } from '../lib/activities'
 import { localDate } from '../lib/history'
 import { BLOCKS } from '../lib/muscleGroups'
 import { computeRecords } from '../lib/records'
@@ -56,7 +57,17 @@ export default function StatsPage() {
       <h1>{t.stats}</h1>
       <ExerciseProgress />
       <TrainingBalance />
+      <BodyAndCardio />
     </>
+  )
+}
+
+function PeriodSelect({ value, onChange }: { value: Period; onChange: (period: Period) => void }) {
+  const { t } = useI18n()
+  return (
+    <select aria-label={t.period} value={value} onChange={(e) => onChange(e.target.value as Period)}>
+      {(Object.keys(PERIODS) as Period[]).map((p) => <option key={p} value={p}>{t[`period_${p}`]}</option>)}
+    </select>
   )
 }
 
@@ -119,9 +130,7 @@ function ExerciseProgress() {
             <select aria-label={t.exercise} value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
               {exercises.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
             </select>
-            <select aria-label={t.period} value={period} onChange={(e) => setPeriod(e.target.value as Period)}>
-              {(Object.keys(PERIODS) as Period[]).map((p) => <option key={p} value={p}>{t[`period_${p}`]}</option>)}
-            </select>
+            <PeriodSelect value={period} onChange={setPeriod} />
           </div>
 
           {sets && (
@@ -290,5 +299,70 @@ function CountTable({ label, columns, rows }: { label: string; columns: string[]
         </tbody>
       </table>
     </div>
+  )
+}
+
+type Chart = { key: string; label: string; unit?: string; points: { date: string; value: number }[] }
+
+// Actividades con rondas, peso y pasos, de lo más viejo a lo más nuevo. null = error.
+async function fetchBody() {
+  const [rope, weights, steps] = await Promise.all([
+    fetchAll((from, to) =>
+      supabase
+        .from('activities')
+        .select('date, rounds, work_s, jumps, best_streak, activity_type_id, activity_types!inner(name)')
+        .not('rounds', 'is', null)
+        .order('date')
+        .order('created_at')
+        .order('id')
+        .range(from, to),
+    ),
+    fetchAll((from, to) => supabase.from('body_weights').select('date, kg').order('date').order('created_at').order('id').range(from, to)),
+    fetchAll((from, to) => supabase.from('daily_steps').select('date, steps').order('date').range(from, to)), // una fila por fecha
+  ])
+  return rope && weights && steps && { rope, weights, steps }
+}
+
+function BodyAndCardio() {
+  const { t } = useI18n()
+  const [body, setBody] = useState<Awaited<ReturnType<typeof fetchBody>>>(null)
+  const [error, setError] = useState(false)
+  const [period, setPeriod] = useState<Period>('3')
+
+  useEffect(() => {
+    fetchBody().then((data) => (data ? setBody(data) : setError(true)))
+  }, [])
+
+  if (error) return <p role="alert" className="error">{t.loadError}</p>
+  if (!body || body.rope.length + body.weights.length + body.steps.length === 0) return null
+
+  const ropeTypes = new Map(body.rope.map((r) => [r.activity_type_id, r.activity_types.name]))
+  const labels = { jumpMinutes: t.rope_jumpMinutes, rounds: t.field_rounds, jumps: t.field_jumps, best_streak: t.field_best_streak }
+  const since = periodStart(today(), PERIODS[period])
+  const all: Chart[] = [
+    ...[...ropeTypes].flatMap(([id, name]) =>
+      ROPE_METRICS.map((metric) => ({
+        key: `${id}-${metric}`,
+        label: `${name} · ${labels[metric]}`,
+        unit: metric === 'jumpMinutes' ? 'min' : undefined,
+        points: ropePoints(body.rope.filter((r) => r.activity_type_id === id), metric),
+      })),
+    ),
+    { key: 'weight', label: t.table_body_weights, unit: 'kg', points: body.weights.map((w) => ({ date: w.date, value: w.kg })) },
+    { key: 'steps', label: t.steps, points: body.steps.map((s) => ({ date: s.date, value: s.steps })) },
+  ]
+  const charts = all
+    .map((c) => ({ ...c, points: c.points.filter((p) => since == null || p.date >= since) }))
+    .filter((c) => c.points.length > 0)
+
+  return (
+    <section>
+      <h2>{t.bodyAndCardio}</h2>
+      <div className="filters">
+        <PeriodSelect value={period} onChange={setPeriod} />
+      </div>
+      {charts.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
+      {charts.map(({ key, ...chart }) => <LineChart key={`${period}-${key}`} {...chart} />)}
+    </section>
   )
 }

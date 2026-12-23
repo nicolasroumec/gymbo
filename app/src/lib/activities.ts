@@ -57,3 +57,16 @@ export function ropeTimes(rounds: number | null, workS: number | null, restS: nu
 export function filledFields(row: Partial<ActivityValues>): [ActivityField, number][] {
   return ACTIVITY_FIELDS.flatMap((f) => (row[f] != null ? [[f, row[f]] as [ActivityField, number]] : []))
 }
+
+export const ROPE_METRICS = ['jumpMinutes', 'rounds', 'jumps', 'best_streak'] as const
+export type RopeMetric = (typeof ROPE_METRICS)[number]
+type RopeSession = { date: string; rounds: number | null; work_s: number | null; jumps: number | null; best_streak: number | null }
+
+// Puntos de una métrica de soga para el gráfico, sin las sesiones donde no se anotó. Salto en minutos, con un decimal.
+export function ropePoints(sessions: RopeSession[], metric: RopeMetric): { date: string; value: number }[] {
+  return sessions.flatMap((s) => {
+    const jumpS = ropeTimes(s.rounds, s.work_s, null)?.jumpS
+    const value = metric === 'jumpMinutes' ? jumpS && Math.round(jumpS / 6) / 10 : s[metric]
+    return value == null ? [] : [{ date: s.date, value }]
+  })
+}
