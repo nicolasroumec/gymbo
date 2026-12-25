@@ -8,7 +8,6 @@ import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import WorkoutPage from './pages/WorkoutPage'
 import HistoryPage from './pages/HistoryPage'
-import WorkoutDetailPage from './pages/WorkoutDetailPage'
 import StatsPage from './pages/StatsPage'
 import PlanPage from './pages/PlanPage'
 import SettingsPage from './pages/SettingsPage'
@@ -41,8 +40,7 @@ export default function App() {
           <Route path="/sesion" element={session ? <WorkoutPage /> : <Navigate to="/login" replace />} />
           <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
             <Route index element={<HomePage />} />
-            <Route path="historial" element={<HistoryPage />} />
-            <Route path="historial/:id" element={<WorkoutDetailPage />} />
+            <Route path="historial/:date?" element={<HistoryPage />} />
             <Route path="progreso" element={<StatsPage />} />
             <Route path="plan" element={<PlanPage />} />
             <Route path="plan/grupos" element={<MuscleGroupsPage />} />

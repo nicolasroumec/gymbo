@@ -184,7 +184,7 @@ export default function WorkoutPage() {
   function leave(state: { saved: true } | { discarded: Draft }) {
     saveDraft(newDraft())
     rest.stop()
-    navigate(draft.editing ? `/historial/${draft.workout_id}` : '/', { replace: true, state })
+    navigate(draft.editing ? `/historial/${draft.date}` : '/', { replace: true, state })
   }
 
   async function save() {
@@ -247,7 +247,7 @@ export default function WorkoutPage() {
   return (
     <main className="session">
       <header>
-        <Link to={draft.editing ? `/historial/${draft.workout_id}` : '/'} className="icon-button" aria-label={t.backKeepsWorkout}>
+        <Link to={draft.editing ? `/historial/${draft.date}` : '/'} className="icon-button" aria-label={t.backKeepsWorkout}>
           <Icon name="back" />
         </Link>
         <h1>{draft.editing && `${t.edit}: `}{routine?.name ?? t.freeWorkout}</h1>

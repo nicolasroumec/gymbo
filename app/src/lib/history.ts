@@ -14,8 +14,11 @@ export function formatShortDate(date: string, lang: Lang): string {
   return localDate(date).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-// Nombres de los ejercicios de una sesión, en el orden en que se hicieron y sin repetir.
-export function exerciseNames(sets: { position: number; exercises: { name: string } | null }[]): string {
-  const ordered = [...sets].sort((a, b) => a.position - b.position)
-  return [...new Set(ordered.map((s) => s.exercises?.name).filter(Boolean))].join(' · ')
+// Lo que muestra el historial según su dirección: un día (2026-01-08) o un mes sin día elegido (2026-01). Si no se entiende, hoy.
+export function readDay(param: string | undefined, today: string): { month: string; date: string | null } {
+  const isMonth = /^\d{4}-\d{2}$/.test(param ?? '')
+  const date = isMonth ? `${param}-01` : (param ?? '')
+  // Ida y vuelta: descarta también fechas que no existen, como el 30 de febrero.
+  if (localDate(date).toLocaleDateString('sv') !== date) return { month: today.slice(0, 7), date: today }
+  return { month: date.slice(0, 7), date: isMonth ? null : date }
 }
