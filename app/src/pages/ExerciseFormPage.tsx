@@ -73,7 +73,7 @@ export default function ExerciseFormPage() {
     setSaving(false)
     // Si falla, el formulario queda como está para reintentar.
     if (error) return setError(dbErrorKey(error))
-    navigate('/mas/ejercicios')
+    navigate('/plan/ejercicios')
   }
 
   // Borrar con historial lo rechaza la base (on delete restrict) y dbErrorKey avisa que se archive.
@@ -81,13 +81,13 @@ export default function ExerciseFormPage() {
     if (!confirm(t.confirmDelete)) return
     const { error } = await supabase.from('exercises').delete().eq('id', id!)
     if (error) return setError(dbErrorKey(error))
-    navigate('/mas/ejercicios')
+    navigate('/plan/ejercicios')
   }
 
   async function toggleArchived() {
     const { error } = await supabase.from('exercises').update({ archived: !archived }).eq('id', id!)
     if (error) return setError(dbErrorKey(error))
-    navigate('/mas/ejercicios')
+    navigate('/plan/ejercicios')
   }
 
   // Grupos activos, más el del ejercicio aunque esté archivado.
@@ -114,7 +114,7 @@ export default function ExerciseFormPage() {
               ))}
             </select>
           </label>
-          {groups.length === 0 && <Link to="/mas/grupos">{t.muscleGroups}</Link>}
+          {groups.length === 0 && <Link to="/plan/grupos">{t.muscleGroups}</Link>}
           <label>
             {t.equipment}
             <select name="equipment" value={form.equipment} onChange={set}>

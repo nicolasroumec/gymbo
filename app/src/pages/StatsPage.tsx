@@ -54,7 +54,7 @@ export default function StatsPage() {
   const { t } = useI18n()
   return (
     <>
-      <h1>{t.stats}</h1>
+      <h1>{t.progress}</h1>
       <ExerciseProgress />
       <TrainingBalance />
       <BodyAndCardio />

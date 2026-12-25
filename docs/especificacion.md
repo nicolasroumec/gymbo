@@ -16,7 +16,7 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 7. Progresión | Terminado (falta probarlo con datos reales) |
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
 | 9. Sistema visual | Terminado |
-| 10. Navegación y Hoy | Pendiente |
+| 10. Navegación e Inicio | Terminado |
 | 11. Sesión | Pendiente |
 | 12. Historial y Progreso | Pendiente |
 | 13. Plan, Ajustes y cierre | Pendiente |
@@ -35,7 +35,7 @@ Repo público y pieza de portfolio: quien quiera usarla hace fork y levanta su p
 - **Cuerpo:** peso corporal y pasos diarios.
 - **Planes:** catálogo de ejercicios, rutinas planificadas y sugerencias de progresión.
 
-**Idioma y tema:** la UI está en español (rioplatense) e inglés, y en modo claro y oscuro. Por defecto toma el idioma y el tema del sistema; los dos se cambian a mano en Más y la elección se recuerda en el dispositivo. El código, las tablas, las columnas y los valores guardados en la base van en inglés: la traducción vive solo en la UI.
+**Idioma y tema:** la UI está en español (rioplatense) e inglés, y en modo claro y oscuro. Por defecto toma el idioma y el tema del sistema; los dos se cambian a mano en Ajustes y la elección se recuerda en el dispositivo. El código, las tablas, las columnas y los valores guardados en la base van en inglés: la traducción vive solo en la UI.
 
 **Fuera de alcance (por ahora):** varios usuarios o instancia pública con registro, idiomas además de español e inglés, uso sin conexión con sincronización posterior, integración con relojes o Google Fit, publicación en tiendas de apps.
 
@@ -138,9 +138,9 @@ Cada incremento termina publicado y usable desde el celular. Se trabaja uno a la
 
 **Commits:** cada incremento tiene su plan de commits en `docs/incrementos/N-*.md`, en una rama propia que se mergea a `main` al cerrar. Cada commit deja `npm run check` en verde y la app funcionando. El orden va de lógica pura con tests a pantallas, y termina con `docs: close increment N`.
 
-**Versiones:** `app/package.json` tiene la versión (se ve en Más) y cada una publicada en `main` lleva su tag `vX.Y.Z` y su entrada en `CHANGELOG.md` (en inglés, igual que el mensaje del tag). Suma el último número un arreglo, el del medio una función nueva y el primero un cambio que obliga a tocar algo a mano en una copia existente (una migración, una variable); mientras sea 0.x, esos cambios suben el del medio. Se sube con `npm version patch|minor|major --no-git-tag-version` desde `app/`.
+**Versiones:** `app/package.json` tiene la versión (se ve en Ajustes) y cada una publicada en `main` lleva su tag `vX.Y.Z` y su entrada en `CHANGELOG.md` (en inglés, igual que el mensaje del tag). Suma el último número un arreglo, el del medio una función nueva y el primero un cambio que obliga a tocar algo a mano en una copia existente (una migración, una variable); mientras sea 0.x, esos cambios suben el del medio. Se sube con `npm version patch|minor|major --no-git-tag-version` desde `app/`.
 
-Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación inferior fija: **Entrenar · Registrar · Historial · Estadísticas · Más** (Más = ejercicios, actividades, rutinas, exportar, salir).
+Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación: ver **Rediseño del frontend**.
 
 ### 0. Base
 - Proyecto Vite + React + TS en `app/`, repo en GitHub (`nicolasroumec/gymbo`), deploy automático en Vercel.
@@ -242,7 +242,7 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 
 Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados). Define estructura y aspecto; las reglas de dominio siguen siendo las de este documento. Lo que describen los incrementos 0 a 8 sobre pantallas vale hasta que el incremento correspondiente lo reemplace. Se conservan `app/src/lib/`, el CSS plano y el stack: sin dependencias npm nuevas.
 
-**Estructura:** cuatro pestañas, **Hoy · Historial · Progreso · Plan**, abajo en el celular y al costado en PC. Ajustes se abre con un ícono en Hoy. La sesión ocupa toda la pantalla, sin pestañas.
+**Estructura:** cuatro pestañas, **Inicio · Historial · Progreso · Plan**, abajo en el celular y al costado en PC. Ajustes se abre con un ícono en Inicio. La sesión ocupa toda la pantalla, sin pestañas.
 
 **Sistema visual:**
 
@@ -260,13 +260,13 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - [x] Las pantallas actuales siguen andando con la tipografía y los colores nuevos, en claro y oscuro.
 - [x] Cada rutina tiene un color guardado en la base.
 
-### 10. Navegación y Hoy
+### 10. Navegación e Inicio
 - Pestañas nuevas y navegación lateral en PC. Hasta su incremento, Historial, Progreso y Plan muestran las pantallas actuales.
-- **Hoy:** la semana como una barra con discos (sesiones del color de su rutina, actividades más chicas), la rutina que toca con Empezar y los objetivos de cada ejercicio, otra rutina y sesión libre.
+- **Inicio** (en inglés, "Home"): la semana como una barra con discos (sesiones del color de su rutina, actividades más chicas), la rutina que toca con Empezar y los objetivos de cada ejercicio, otra rutina y sesión libre.
 - `lib/week.ts`: los siete días de la semana, de lunes a domingo, con lo hecho en cada uno. Test.
 - **Carga rápida** de actividad, peso y pasos en paneles, con fecha editable y los últimos registros para borrar. Reemplaza a Registrar.
-- [ ] Al abrir la app se ve qué toca y se empieza sin deslizar, en 360 px.
-- [ ] Todo lo que se cargaba en Registrar se carga desde Hoy.
+- [x] Al abrir la app se ve qué toca y se empieza sin deslizar, en 360 px.
+- [x] Todo lo que se cargaba en Registrar se carga desde Inicio.
 
 ### 11. Sesión
 - Ruta propia a pantalla completa. Reemplaza la disposición de **Pantalla de carga**, no sus reglas (Anterior, tildar copia, récords, objetivo).

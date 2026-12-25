@@ -6,7 +6,7 @@ import { useI18n, type Lang } from '../lib/i18n'
 import Segmented from '../components/Segmented'
 import { applyTheme, loadTheme, type Theme } from '../lib/theme'
 
-export default function MorePage() {
+export default function SettingsPage() {
   const { t, lang, setLang } = useI18n()
   const [theme, setTheme] = useState(loadTheme)
   const [error, setError] = useState(false)
@@ -23,13 +23,10 @@ export default function MorePage() {
 
   return (
     <>
-      <h1>{t.more}</h1>
+      <h1>{t.settings}</h1>
       <nav className="menu">
-        <Link to="/mas/rutinas">{t.routines}</Link>
-        <Link to="/mas/ejercicios">{t.exercises}</Link>
-        <Link to="/mas/grupos">{t.muscleGroups}</Link>
-        <Link to="/mas/actividades">{t.activityTypes}</Link>
-        <Link to="/mas/exportar">{t.export}</Link>
+        <Link to="/ajustes/actividades">{t.activityTypes}</Link>
+        <Link to="/ajustes/exportar">{t.export}</Link>
       </nav>
       <div className="settings">
         <Segmented<Lang>

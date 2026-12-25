@@ -8,7 +8,7 @@
 }
 
 /* light-dark(claro, oscuro) elige según color-scheme: sigue al sistema,
-   salvo que Más fije data-theme en <html>. */
+   salvo que Ajustes fije data-theme en <html>. */
 :root {
   color-scheme: light dark;
   --text: light-dark(#15181a, #f3f4f2);
@@ -28,7 +28,8 @@
   --pink: light-dark(#d63f87, #f27bb0);
   --gray: light-dark(#7c8388, #9aa1a6); /* sesión libre */
 
-  --tabs-h: 60px;
+  --tabs-h: calc(60px + env(safe-area-inset-bottom));
+  --side-w: 0px; /* ancho de la navegación lateral: solo en PC */
 
   font: 16px/1.45 Archivo, system-ui, 'Segoe UI', Roboto, sans-serif;
   color: var(--text);
@@ -119,20 +120,26 @@ button:disabled {
   color: var(--error);
 }
 
-/* Navegación inferior fija */
+/* Navegación: abajo en el celular, al costado en PC (ver el @media de abajo) */
 .tabs {
   position: fixed;
   inset: auto 0 0;
   height: var(--tabs-h);
   display: flex;
-  background: var(--surface);
+  background: var(--bg);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
+}
+
+.tabs .brand {
+  display: none;
 }
 
 .tabs a {
   flex: 1;
   display: flex;
+  flex-direction: column;
+  gap: 2px;
   align-items: center;
   justify-content: center;
   font-size: 13px;
@@ -142,10 +149,73 @@ button:disabled {
 
 .tabs a.active {
   color: var(--text);
-  font-weight: 600;
+  font-weight: 700;
 }
 
-/* Formularios en columna: login y ajustes de Más */
+@media (min-width: 640px) {
+  :root {
+    --tabs-h: 0px;
+    --side-w: 200px;
+  }
+
+  /* El login no tiene navegación: ahí no se corre nada */
+  body:has(.tabs) {
+    padding-left: var(--side-w);
+  }
+
+  .tabs {
+    inset: 0 auto 0 0;
+    width: var(--side-w);
+    height: auto;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 12px;
+    border-top: 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .tabs .brand {
+    display: block;
+    padding: 0 12px 16px;
+    font-size: 24px;
+    font-weight: 800;
+    font-stretch: 80%;
+  }
+
+  .tabs a {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 16px;
+    border-radius: 8px;
+  }
+
+  .tabs .icon {
+    margin: 0;
+  }
+
+  .tabs a.active {
+    background: var(--surface);
+  }
+}
+
+/* Título de la pantalla con un botón a la derecha */
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.page-head h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Formularios en columna: login y Ajustes */
 .settings,
 .login form {
   display: flex;
@@ -161,7 +231,8 @@ button:disabled {
 }
 
 /* Error de la pantalla: queda fijo arriba para verlo aunque estés al final de una lista larga */
-main > .error {
+main > .error,
+.home > .error {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -175,7 +246,7 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-/* Links de Más a cada pantalla */
+/* Links de Plan y Ajustes a cada pantalla */
 .menu {
   display: flex;
   flex-direction: column;
@@ -467,7 +538,7 @@ details[open] summary::before {
 /* Temporizador de descanso: barra fija sobre las pestañas */
 .rest {
   position: fixed;
-  inset: auto 0 var(--tabs-h);
+  inset: auto 0 var(--tabs-h) var(--side-w);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -527,6 +598,7 @@ h2 {
   gap: 12px;
 }
 
+.stack p,
 .stack .field {
   margin: 0;
 }
@@ -558,15 +630,21 @@ h2 {
   font-size: 14px;
 }
 
-/* Formulario de un campo + botón en una línea (peso, pasos) */
-.inline {
+/* Opciones para elegir una (tipo de actividad) */
+.chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.inline input {
-  flex: 1;
-  min-width: 0;
+.chips button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--text);
+}
+
+.panel h3 {
+  margin: 24px 0 4px;
+  font-size: 16px;
 }
 
 /* Link con aspecto de botón secundario, dentro de una fila */
@@ -579,14 +657,192 @@ a.button.secondary {
 }
 
 /* "Hoy toca": tarjeta con la rutina del día y Empezar */
-.card.today {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* Inicio: la semana como una barra con discos */
+.date::first-letter {
+  text-transform: uppercase;
 }
 
-.card.today p {
+.week {
+  margin-bottom: 24px;
+}
+
+.bar,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.bar {
+  position: relative;
+  align-items: center;
+  height: 112px;
+  margin-bottom: 4px;
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 5px) -16px auto;
+  height: 10px;
+  background: var(--border);
+}
+
+.bar i {
+  position: relative;
+  justify-self: center;
+}
+
+.bar .workout,
+.bar .now {
+  width: 26px;
+  height: 104px;
+  background: var(--disc);
+  border-radius: 6px;
+}
+
+.bar .now {
+  background: var(--bg);
+  border: 2px dashed var(--disc);
+}
+
+.bar .activity {
+  width: 16px;
+  height: 58px;
+  background: var(--text);
+  border-radius: 5px;
+}
+
+.days {
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+
+.days b {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.days span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.next h2 {
   margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.next .big {
+  margin: 4px 0 12px;
+  font-size: 52px;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.next .primary,
+.next .button {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* Carga rápida: una fila por cosa, con lo último cargado */
+.log h2 {
+  margin: 28px 0 4px;
+  font-size: 17px;
+}
+
+.log button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+/* Inicio en PC: la semana y Cargar a la izquierda, la rutina a la derecha */
+@media (min-width: 900px) {
+  main:has(.home) {
+    max-width: 940px;
+  }
+
+  .home {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) 1fr;
+    column-gap: 40px;
+  }
+
+  .home > * {
+    grid-column: 1;
+  }
+
+  .home > .page-head,
+  .home > .error,
+  .home > .success {
+    grid-column: 1 / -1;
+  }
+
+  .home > .week {
+    grid-row: 4;
+  }
+
+  .home > .log {
+    grid-row: 5;
+  }
+
+  .home > .next {
+    grid-area: 4 / 2 / span 2;
+  }
+
+  .home .log h2 {
+    margin-top: 0;
+  }
+}
+
+.goals {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.goals li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.num {
+  flex: none;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.list button.with-disc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* Gráficos SVG. ponytail: el texto escala con el ancho, por eso el tope; medir con ResizeObserver si hace falta más grande */
@@ -702,11 +958,13 @@ a.button.secondary {
 }
 
 /* Botón de solo ícono: sin fondo, con área de toque completa */
-button.icon-button {
+button.icon-button,
+a.icon-button {
   flex: none;
   display: grid;
   place-items: center;
   width: 44px;
+  min-height: 44px;
   padding: 0;
   color: var(--text);
   background: none;
@@ -862,13 +1120,14 @@ button.icon-button {
 /* Aviso con Deshacer: flota sobre las pestañas */
 .toast {
   position: fixed;
-  inset: auto 12px calc(var(--tabs-h) + 12px);
+  inset: auto 12px calc(var(--tabs-h) + 12px) calc(var(--side-w) + 12px);
   z-index: 2;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   max-width: 480px;
+  min-height: 52px;
   margin: 0 auto;
   padding: 4px 4px 4px 16px;
   color: var(--bg);

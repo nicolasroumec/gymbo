@@ -4,12 +4,13 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import LoginPage from './pages/LoginPage'
+import HomePage from './pages/HomePage'
 import WorkoutPage from './pages/WorkoutPage'
-import RegisterPage from './pages/RegisterPage'
 import HistoryPage from './pages/HistoryPage'
 import WorkoutDetailPage from './pages/WorkoutDetailPage'
 import StatsPage from './pages/StatsPage'
-import MorePage from './pages/MorePage'
+import PlanPage from './pages/PlanPage'
+import SettingsPage from './pages/SettingsPage'
 import MuscleGroupsPage from './pages/MuscleGroupsPage'
 import ActivityTypesPage from './pages/ActivityTypesPage'
 import RoutinesPage from './pages/RoutinesPage'
@@ -35,20 +36,21 @@ export default function App() {
       <Routes>
         <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
         <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
-          <Route index element={<WorkoutPage />} />
-          <Route path="registrar" element={<RegisterPage />} />
+          <Route index element={<HomePage />} />
+          <Route path="sesion" element={<WorkoutPage />} />
           <Route path="historial" element={<HistoryPage />} />
           <Route path="historial/:id" element={<WorkoutDetailPage />} />
-          <Route path="estadisticas" element={<StatsPage />} />
-          <Route path="mas" element={<MorePage />} />
-          <Route path="mas/grupos" element={<MuscleGroupsPage />} />
-          <Route path="mas/actividades" element={<ActivityTypesPage />} />
-          <Route path="mas/rutinas" element={<RoutinesPage />} />
-          <Route path="mas/rutinas/:id" element={<RoutineFormPage />} />
-          <Route path="mas/ejercicios" element={<ExercisesPage />} />
-          <Route path="mas/ejercicios/nuevo" element={<ExerciseFormPage />} />
-          <Route path="mas/ejercicios/:id" element={<ExerciseFormPage />} />
-          <Route path="mas/exportar" element={<ExportPage />} />
+          <Route path="progreso" element={<StatsPage />} />
+          <Route path="plan" element={<PlanPage />} />
+          <Route path="plan/grupos" element={<MuscleGroupsPage />} />
+          <Route path="plan/rutinas" element={<RoutinesPage />} />
+          <Route path="plan/rutinas/:id" element={<RoutineFormPage />} />
+          <Route path="plan/ejercicios" element={<ExercisesPage />} />
+          <Route path="plan/ejercicios/nuevo" element={<ExerciseFormPage />} />
+          <Route path="plan/ejercicios/:id" element={<ExerciseFormPage />} />
+          <Route path="ajustes" element={<SettingsPage />} />
+          <Route path="ajustes/actividades" element={<ActivityTypesPage />} />
+          <Route path="ajustes/exportar" element={<ExportPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

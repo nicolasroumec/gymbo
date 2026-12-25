@@ -56,7 +56,7 @@ export default function RoutineFormPage() {
     const inserted = cleared.error || result.rows.length === 0 ? cleared : await supabase.from('routine_exercises').insert(result.rows)
     setSaving(false)
     if (inserted.error) return setError('saveError')
-    navigate('/mas/rutinas')
+    navigate('/plan/rutinas')
   }
 
   return (
