@@ -251,7 +251,7 @@ export default function WorkoutPage() {
         <Link to={draft.editing ? `/historial/${draft.date}` : '/'} className="icon-button" aria-label={t.backKeepsWorkout}>
           <Icon name="back" />
         </Link>
-        <h1>{draft.editing && `${t.edit}: `}{routine?.name ?? t.freeWorkout}</h1>
+        <h1>{draft.editing && `${t.edit}: `}{routine?.name ?? (draft.routine_id ? '' : t.freeWorkout)}</h1>
         {isStarted(draft) && <button type="button" className="secondary" onClick={() => setFinishing(true)}>{t.finish}</button>}
       </header>
       {message && !panel && !finishing && <p role="alert" className="error">{t[message]}</p>}

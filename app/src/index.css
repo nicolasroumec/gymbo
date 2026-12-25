@@ -16,15 +16,16 @@
   --bg: light-dark(#fff, #17191b);
   --surface: light-dark(#f0f1ef, #23272a);
   --border: light-dark(#d9dbd8, #363b3f);
+  --field: light-dark(#7c8388, #747b80); /* borde de los campos: 3:1 contra el fondo, para que se vea dónde escribir */
   --error: light-dark(#b8231a, #ff8a80);
 
   /* Colores de rutina: los mismos nombres que routines.color. No usarlos para botones ni gráficos. */
   --blue: light-dark(#1d5fd1, #5b96f5);
-  --yellow: #f2b600;
+  --yellow: light-dark(#b07d00, #f2b600);
   --green: light-dark(#1b8a4e, #3dbb75);
   --orange: light-dark(#e0661a, #ff9142);
   --purple: light-dark(#7a3fc4, #a981f0);
-  --cyan: light-dark(#1a9db8, #4cc6de);
+  --cyan: light-dark(#168ea6, #4cc6de);
   --pink: light-dark(#d63f87, #f27bb0);
   --gray: light-dark(#7c8388, #9aa1a6); /* sesión libre */
 
@@ -48,6 +49,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-bottom: calc(var(--tabs-h) + 72px); /* que las barras fijas no tapen lo enfocado */
+}
+
 body {
   margin: 0;
 }
@@ -55,6 +60,11 @@ body {
 :focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
+}
+
+/* Recibe el foco solo por código, al cambiar de pantalla: no hace falta el recuadro */
+h1:focus-visible {
+  outline: none;
 }
 
 main {
@@ -85,8 +95,13 @@ textarea {
   padding: 8px 12px;
   color: inherit;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--field);
   border-radius: 8px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 button {

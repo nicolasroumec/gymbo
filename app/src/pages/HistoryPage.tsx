@@ -144,8 +144,8 @@ export default function HistoryPage() {
       </div>
 
       {data && (
-        <section className="day">
-          {day ? <h2>{text(day.date, { weekday: 'long', day: 'numeric' })}</h2> : <p className="muted">{t.pickDay}</p>}
+        <section className="day" aria-label={t.dayDetail}>
+          {day ? <h2 aria-live="polite">{text(day.date, { weekday: 'long', day: 'numeric' })}</h2> : <p className="muted">{t.pickDay}</p>}
           {day && day.workouts.length + day.activities.length === 0 && <p className="muted">{t.emptyDay}</p>}
           {day?.workouts.map((w) => <WorkoutDetail key={w.id} workout={w} name={workoutName(w)} onRemove={() => removeWorkout(w.id)} />)}
           {day && day.activities.length > 0 && (

@@ -11,7 +11,7 @@ Rama: `feat/plan-settings`.
   Ajustes, tipos de actividad, exportar y login.
 - [x] **`fix: undo workout deletion`**
   Historial sin ventanas del navegador: borrar una sesión se deshace, y reemplazar la que está en curso se pregunta en un panel.
-- [ ] **`fix: improve accessibility`**
+- [x] **`fix: improve accessibility`**
   Lo que salga de la revisión con el skill `accessibility`.
 - [ ] **`feat: refresh app icon and remove old styles`**
   Ícono, manifest, CSS y textos sin uso.

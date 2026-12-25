@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { RestProvider } from './lib/rest'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
+import RouteFocus from './components/RouteFocus'
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import WorkoutPage from './pages/WorkoutPage'
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <RestProvider>
       <BrowserRouter>
+        <RouteFocus />
         <Routes>
           <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
           {/* La sesión ocupa toda la pantalla: va sin las pestañas del Layout */}
