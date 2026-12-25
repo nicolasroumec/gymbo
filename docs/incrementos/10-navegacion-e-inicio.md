@@ -10,6 +10,6 @@ Rama: `feat/home`.
   Cuatro pestañas, costado en PC y rutas nuevas. Lo que estaba en Más queda accesible desde Plan y Ajustes.
 - [x] **`feat: add home page`**
   Barra de la semana, rutina que toca, objetivos, otra rutina y sesión libre. Se separa de `WorkoutPage`.
-- [ ] **`feat: add quick logging panels`**
+- [x] **`feat: add quick logging panels`**
   Actividad, peso y pasos. Se borra `RegisterPage`.
 - [ ] **`docs: close increment 10`**

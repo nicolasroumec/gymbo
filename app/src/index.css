@@ -231,7 +231,8 @@ button:disabled {
 }
 
 /* Error de la pantalla: queda fijo arriba para verlo aunque estés al final de una lista larga */
-main > .error {
+main > .error,
+.home > .error {
   position: sticky;
   top: 0;
   z-index: 1;
@@ -597,6 +598,7 @@ h2 {
   gap: 12px;
 }
 
+.stack p,
 .stack .field {
   margin: 0;
 }
@@ -628,15 +630,21 @@ h2 {
   font-size: 14px;
 }
 
-/* Formulario de un campo + botón en una línea (peso, pasos) */
-.inline {
+/* Opciones para elegir una (tipo de actividad) */
+.chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.inline input {
-  flex: 1;
-  min-width: 0;
+.chips button[aria-pressed='true'] {
+  color: var(--bg);
+  background: var(--text);
+}
+
+.panel h3 {
+  margin: 24px 0 4px;
+  font-size: 16px;
 }
 
 /* Link con aspecto de botón secundario, dentro de una fila */
@@ -745,6 +753,67 @@ a.button.secondary {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
+}
+
+/* Carga rápida: una fila por cosa, con lo último cargado */
+.log h2 {
+  margin: 28px 0 4px;
+  font-size: 17px;
+}
+
+.log button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+/* Inicio en PC: la semana y Cargar a la izquierda, la rutina a la derecha */
+@media (min-width: 900px) {
+  main:has(.home) {
+    max-width: 940px;
+  }
+
+  .home {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto) 1fr;
+    column-gap: 40px;
+  }
+
+  .home > * {
+    grid-column: 1;
+  }
+
+  .home > .page-head,
+  .home > .error,
+  .home > .success {
+    grid-column: 1 / -1;
+  }
+
+  .home > .week {
+    grid-row: 4;
+  }
+
+  .home > .log {
+    grid-row: 5;
+  }
+
+  .home > .next {
+    grid-area: 4 / 2 / span 2;
+  }
+
+  .home .log h2 {
+    margin-top: 0;
+  }
 }
 
 .goals {
@@ -1058,6 +1127,7 @@ a.icon-button {
   justify-content: space-between;
   gap: 12px;
   max-width: 480px;
+  min-height: 52px;
   margin: 0 auto;
   padding: 4px 4px 4px 16px;
   color: var(--bg);
