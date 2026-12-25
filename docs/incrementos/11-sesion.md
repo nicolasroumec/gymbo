@@ -4,7 +4,7 @@ Alcance y criterios: [especificación, incremento 11](../especificacion.md#11-se
 Diseño: [maqueta](../maqueta.html).
 Rama: `feat/session`.
 
-- [ ] **`feat: add session progress logic`**
+- [x] **`feat: add session progress logic`**
   `lib/draft.ts` y tests: ejercicio terminado y cuál se abre después, con superseries.
 - [ ] **`feat: persist rest timer`**
   Hora de fin en localStorage, con test. Vibra al terminar en cualquier pantalla.

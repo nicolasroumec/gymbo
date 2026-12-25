@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  draftFromRecipe, draftToRows, groupSupersets, isStarted, newDraft, repeatDraft, repTarget, workoutToDraft, nextSetType, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
+  draftFromRecipe, draftToRows, groupSupersets, isComplete, isStarted, newDraft, nextOpen, openTogether, repeatDraft, repTarget, workoutToDraft, nextSetType, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
 } from './draft'
 import { format, parse } from './sets'
 import type { PastSet } from './previous'
@@ -225,5 +225,40 @@ describe('isStarted', () => {
     expect(isStarted(newDraft())).toBe(false)
     expect(isStarted({ ...newDraft(), exercises: [{ exercise_id: 'press', sets: [] }] })).toBe(true)
     expect(isStarted({ ...newDraft(), editing: true })).toBe(true)
+  })
+})
+
+describe('ejercicio abierto', () => {
+  const ex = (exercise_id: string, done: boolean[], superset: number | null = null): DraftExercise => ({
+    exercise_id, superset, sets: done.map((d) => ({ kg: '', reps: '8', done: d })),
+  })
+
+  it('está completo con todas las series tildadas; sin series, no', () => {
+    expect(isComplete(ex('a', [true, true]))).toBe(true)
+    expect(isComplete(ex('a', [true, false]))).toBe(false)
+    expect(isComplete(ex('a', []))).toBe(false)
+  })
+
+  it('sigue abierto mientras le falten series y después pasa al siguiente sin terminar', () => {
+    expect(nextOpen([ex('a', [true, false]), ex('b', [false])], 'a')).toBe('a')
+    expect(nextOpen([ex('a', [true]), ex('b', [true]), ex('c', [false])], 'a')).toBe('c')
+  })
+
+  it('vuelve a los salteados y da null cuando no queda ninguno', () => {
+    expect(nextOpen([ex('a', [false]), ex('b', [true])], 'b')).toBe('a')
+    expect(nextOpen([ex('a', [true]), ex('b', [true])], 'b')).toBe(null)
+    expect(nextOpen([], null)).toBe(null)
+  })
+
+  it('al entrar abre el primero sin terminar', () => {
+    expect(nextOpen([ex('a', [true]), ex('b', [false]), ex('c', [false])], null)).toBe('b')
+  })
+
+  it('los de una superserie se abren juntos y se pasa al siguiente cuando terminan todos', () => {
+    const half = [ex('a', [true], 1), ex('b', [false], 1), ex('c', [false])]
+    expect(openTogether(half, 'b').map((e) => e.exercise_id)).toEqual(['a', 'b'])
+    expect(openTogether(half, 'c').map((e) => e.exercise_id)).toEqual(['c'])
+    expect(nextOpen(half, 'a')).toBe('a')
+    expect(nextOpen([ex('a', [true], 1), ex('b', [true], 1), ex('c', [false])], 'a')).toBe('c')
   })
 })

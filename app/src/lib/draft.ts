@@ -54,6 +54,25 @@ export function groupSupersets(exercises: DraftExercise[]): DraftExercise[] {
     .map((x) => x.e)
 }
 
+// Un ejercicio está completo cuando tiene series y todas están tildadas.
+export const isComplete = (e: DraftExercise): boolean => e.sets.length > 0 && e.sets.every((s) => s.done)
+
+// Los ejercicios que se abren y se completan juntos: los de la misma superserie, o el ejercicio solo.
+export function openTogether(exercises: DraftExercise[], exerciseId: string | null): DraftExercise[] {
+  const open = exercises.find((e) => e.exercise_id === exerciseId)
+  if (!open) return []
+  return open.superset == null ? [open] : exercises.filter((e) => e.superset === open.superset)
+}
+
+// Qué ejercicio queda abierto después de tildar una serie: el mismo mientras le falte algo (a él o a su superserie);
+// si no, el siguiente sin terminar, volviendo al principio. null = están todos completos.
+// Con exerciseId null (al entrar a la sesión) da el primero sin terminar.
+export function nextOpen(exercises: DraftExercise[], exerciseId: string | null): string | null {
+  if (openTogether(exercises, exerciseId).some((e) => !isComplete(e))) return exerciseId
+  const from = exercises.findIndex((e) => e.exercise_id === exerciseId) + 1
+  return [...exercises.slice(from), ...exercises.slice(0, from)].find((e) => !isComplete(e))?.exercise_id ?? null
+}
+
 // Lo guardado en localStorage puede venir roto o de una versión vieja: si no tiene la forma esperada, se descarta.
 export function parseDraft(json: string | null): Draft | null {
   try {
