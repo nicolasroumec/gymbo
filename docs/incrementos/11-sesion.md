@@ -8,7 +8,7 @@ Rama: `feat/session`.
   `lib/draft.ts` y tests: ejercicio terminado y cuál se abre después, con superseries.
 - [x] **`feat: persist rest timer`**
   Hora de fin en localStorage, con test. Vibra al terminar en cualquier pantalla.
-- [ ] **`feat: redesign workout screen`**
+- [x] **`feat: redesign workout screen`**
   Pantalla completa, un ejercicio abierto y grilla nueva.
 - [ ] **`feat: move exercise and set options to panels`**
   `⋯` del ejercicio, y tipo y nota desde el número de serie.

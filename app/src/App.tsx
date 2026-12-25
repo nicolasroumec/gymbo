@@ -37,9 +37,10 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+          {/* La sesión ocupa toda la pantalla: va sin las pestañas del Layout */}
+          <Route path="/sesion" element={session ? <WorkoutPage /> : <Navigate to="/login" replace />} />
           <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
             <Route index element={<HomePage />} />
-            <Route path="sesion" element={<WorkoutPage />} />
             <Route path="historial" element={<HistoryPage />} />
             <Route path="historial/:id" element={<WorkoutDetailPage />} />
             <Route path="progreso" element={<StatsPage />} />
