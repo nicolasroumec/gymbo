@@ -6,19 +6,25 @@ import { localDate } from '../lib/history'
 import { BLOCKS } from '../lib/muscleGroups'
 import { computeRecords } from '../lib/records'
 import {
+  averageSteps,
+  bodyWeightTrend,
   metricPoints,
   monthlyFrequency,
   periodStart,
   sessionStats,
+  strengthTrend,
+  topGroup,
   weeklyByGroup,
   weekStart,
   type FrequencyEntry,
   type GroupSet,
   type Metric,
   type StatSet,
+  type Trend,
 } from '../lib/stats'
 import BarChart from '../components/BarChart'
 import LineChart from '../components/LineChart'
+import Segmented from '../components/Segmented'
 
 type ExerciseOption = { id: string; name: string; workout_sets: { created_at: string }[] }
 
@@ -50,32 +56,50 @@ async function fetchSets(exerciseId: string): Promise<StatSet[] | null> {
   return rows && rows.map(({ workouts, ...s }) => ({ ...s, date: workouts.date, workout_created_at: workouts.created_at }))
 }
 
+const SECTIONS = { strength: Strength, volume: Volume, body: Body }
+type Section = keyof typeof SECTIONS
+
 export default function StatsPage() {
   const { t } = useI18n()
+  const [section, setSection] = useState<Section>('strength')
+  const Content = SECTIONS[section]
   return (
-    <>
+    <div className="stats">
       <h1>{t.progress}</h1>
-      <ExerciseProgress />
-      <TrainingBalance />
-      <BodyAndCardio />
-    </>
+      <Segmented
+        label={t.show}
+        value={section}
+        onChange={setSection}
+        options={(Object.keys(SECTIONS) as Section[]).map((s) => ({ value: s, label: t[`section_${s}`] }))}
+      />
+      <Content />
+    </div>
   )
 }
 
-function PeriodSelect({ value, onChange }: { value: Period; onChange: (period: Period) => void }) {
+function PeriodPicker({ value, onChange }: { value: Period; onChange: (period: Period) => void }) {
   const { t } = useI18n()
   return (
-    <select aria-label={t.period} value={value} onChange={(e) => onChange(e.target.value as Period)}>
-      {(Object.keys(PERIODS) as Period[]).map((p) => <option key={p} value={p}>{t[`period_${p}`]}</option>)}
-    </select>
+    <Segmented label={t.period} value={value} onChange={onChange}
+      options={(['3', '12', 'all'] as const).map((p) => ({ value: p, label: t[`period_${p}`] }))} />
   )
 }
 
-function ExerciseProgress() {
+// "Subiste 5 kg desde marzo de 2026". Sin datos suficientes lo dice, en vez de sacar una conclusión.
+function Conclusion({ trend, unit }: { trend: Trend | null; unit: string }) {
+  const { t, lang } = useI18n()
+  if (!trend) return <p className="muted">{t.needMoreData}</p>
+  const since = localDate(trend.since).toLocaleDateString(lang, { month: 'long', year: 'numeric' })
+  const change = trend.kind === 'same' ? '' : ` ${trend.change.toLocaleString(lang)} ${unit}`
+  return <p className="conclusion">{t[`trend_${trend.kind}`]}{change} {t.since} {since}</p>
+}
+
+function Strength() {
   const { t, lang } = useI18n()
   const [exercises, setExercises] = useState<ExerciseOption[] | null>(null)
   const [exerciseId, setExerciseId] = useState('')
   const [period, setPeriod] = useState<Period>('12')
+  const [picked, setPicked] = useState<Metric>('oneRepMax')
   // Con el id al lado: mientras carga otro ejercicio no se muestran los datos del anterior.
   const [loaded, setLoaded] = useState<{ exerciseId: string; sets: StatSet[] } | null>(null)
   const [error, setError] = useState(false)
@@ -112,9 +136,11 @@ function ExerciseProgress() {
   const sets = loaded?.exerciseId === exerciseId ? loaded.sets : null
   const stats = sessionStats(sets ?? [])
   const since = periodStart(today(), PERIODS[period])
-  // Con peso: 1RM, peso y volumen. Sin peso (dominadas): reps.
-  const metrics: Metric[] = stats.some((s) => s.weight != null) ? ['oneRepMax', 'weight', 'volume'] : ['reps']
-  const charts = metrics.map((metric) => ({ metric, points: metricPoints(stats, metric, since) })).filter((c) => c.points.length > 0)
+  // Con peso: 1RM, peso y volumen. Sin peso (dominadas): reps. Solo las que tienen algún dato.
+  const metrics = (['oneRepMax', 'weight', 'volume'] as const).filter((m) => stats.some((s) => s[m] != null))
+  const metric: Metric = metrics.find((m) => m === picked) ?? metrics.at(0) ?? 'reps'
+  const points = metricPoints(stats, metric, since)
+  const unit = metric === 'reps' ? 'reps' : 'kg'
   const records = computeRecords(sets ?? [])
   const kg = (value: number) => `${value.toLocaleString(lang, { maximumFractionDigits: 2 })} kg`
 
@@ -124,47 +150,52 @@ function ExerciseProgress() {
       {exercises?.length === 0 && <p className="muted">{t.noWorkouts}</p>}
 
       {exercises && exercises.length > 0 && (
-        <section>
-          <h2>{t.exerciseProgress}</h2>
-          <div className="filters">
-            <select aria-label={t.exercise} value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
-              {exercises.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
-            </select>
-            <PeriodSelect value={period} onChange={setPeriod} />
-          </div>
+        <div className="cols">
+          <section>
+            <label className="field">
+              {t.exercise}
+              <select value={exerciseId} onChange={(e) => setExerciseId(e.target.value)}>
+                {exercises.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+              </select>
+            </label>
+            {sets && (
+              <>
+                <Conclusion trend={strengthTrend(points)} unit={unit} />
+                <p className="muted small">{t[`metricHint_${metric}`]}</p>
+                {/* La key cambia con lo elegido: el gráfico arranca de nuevo en el último dato */}
+                <LineChart key={`${exerciseId}-${period}-${metric}`} label={t[`metric_${metric}`]} unit={unit} points={points} />
+                {points.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
+                {points.length > 1 && <p className="muted small">{t.chartHint}</p>}
+              </>
+            )}
+            <PeriodPicker value={period} onChange={setPeriod} />
+            {metrics.length > 1 && (
+              <Segmented label={t.measure} value={metric} onChange={setPicked}
+                options={metrics.map((m) => ({ value: m, label: t[`measure_${m}`] }))} />
+            )}
+          </section>
 
           {sets && (
-            <>
-              {charts.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
-              {/* La key cambia con el ejercicio y el período: el gráfico arranca de nuevo en el último dato */}
-              {charts.map(({ metric, points }) => (
-                <LineChart
-                  key={`${exerciseId}-${period}-${metric}`}
-                  label={t[`metric_${metric}`]}
-                  unit={metric === 'reps' ? 'reps' : 'kg'}
-                  points={points}
-                />
-              ))}
-
+            <section>
               <h2>{t.records}</h2>
               {records.repsByWeight.size === 0 && <p className="muted">{t.noRecords}</p>}
-              <ul className="entries">
-                {records.weight > 0 && <li>{t.metric_weight}<strong>{kg(records.weight)}</strong></li>}
-                {records.oneRepMax > 0 && <li>{t.metric_oneRepMax}<strong>{kg(Math.round(records.oneRepMax * 10) / 10)}</strong></li>}
+              <ul className="goals">
+                {records.weight > 0 && <li>{t.metric_weight}<span className="num">{kg(records.weight)}</span></li>}
+                {records.oneRepMax > 0 && <li>{t.metric_oneRepMax}<span className="num">{kg(Math.round(records.oneRepMax * 10) / 10)}</span></li>}
               </ul>
               {records.repsByWeight.size > 0 && (
                 <details>
                   <summary>{t.repsByWeight}</summary>
-                  <ul className="entries">
+                  <ul className="goals">
                     {[...records.repsByWeight].sort(([a], [b]) => b - a).map(([weight, reps]) => (
-                      <li key={weight}>{weight === 0 ? t.noWeight : kg(weight)}<strong>{reps} reps</strong></li>
+                      <li key={weight}>{weight === 0 ? t.noWeight : kg(weight)}<span className="num">{reps} reps</span></li>
                     ))}
                   </ul>
                 </details>
               )}
-            </>
+            </section>
           )}
-        </section>
+        </div>
       )}
     </>
   )
@@ -207,7 +238,7 @@ async function fetchTraining(): Promise<Training | null> {
   }
 }
 
-function TrainingBalance() {
+function Volume() {
   const { t, lang } = useI18n()
   const [training, setTraining] = useState<Training | null>(null)
   const [error, setError] = useState(false)
@@ -227,6 +258,7 @@ function TrainingBalance() {
     { key: block as string, name: t[`block_${block}`], total: true },
     ...training.groups.filter((g) => g.block === block && used(g.id)).map((g) => ({ key: g.id, name: g.name, total: false })),
   ])
+  const top = training.groups.find((g) => g.id === topGroup(weeks, training.groups.map((x) => x.id)))
   const chosen = picked || groupRows[0]?.key
   const recentWeeks = weeks.slice(-4).reverse()
 
@@ -235,44 +267,54 @@ function TrainingBalance() {
 
   const dayMonth = (date: string, month: 'numeric' | 'short') => localDate(date).toLocaleDateString(lang, { day: 'numeric', month })
 
+  if (groupRows.length + typeRows.length === 0) return <p className="muted">{t.noWorkouts}</p>
+
   return (
-    <>
+    <div className="cols">
       {groupRows.length > 0 && (
         <section>
+          {top ? <p className="conclusion">{top.name} {t.topGroup}</p> : <p className="muted">{t.noTopGroup}</p>}
+          {top && <p className="muted small">{t.topGroupHint}</p>}
           <h2>{t.weeklySets}</h2>
-          <p className="muted">{t.weeklySetsHint}</p>
+          <p className="muted small">{t.weeklySetsHint}</p>
           <CountTable
             label={t.weeklySets}
             columns={recentWeeks.map((w) => dayMonth(w.week, 'numeric'))}
             rows={groupRows.map((r) => ({ ...r, counts: recentWeeks.map((w) => w.groups.get(r.key)?.sets) }))}
           />
-
-          <h2>{t.weeklyVolume}</h2>
-          <div className="filters">
-            <select aria-label={t.muscleGroups} value={chosen} onChange={(e) => setPicked(e.target.value)}>
-              {groupRows.map((r) => <option key={r.key} value={r.key}>{r.total ? r.name : `– ${r.name}`}</option>)}
-            </select>
-          </div>
-          <BarChart
-            key={chosen}
-            label={t.metric_volume}
-            unit="kg"
-            bars={weeks.map((w) => ({ label: dayMonth(w.week, 'short'), value: w.groups.get(chosen)?.volume ?? 0 }))}
-          />
         </section>
       )}
 
-      {typeRows.length > 0 && (
-        <section>
-          <h2>{t.monthlySessions}</h2>
-          <CountTable
-            label={t.monthlySessions}
-            columns={months.map((m) => localDate(`${m.month}-01`).toLocaleDateString(lang, { month: 'short', year: '2-digit' }))}
-            rows={typeRows.map((type) => ({ key: type.id, name: type.name, counts: months.map((m) => m.counts.get(type.id)) }))}
-          />
-        </section>
-      )}
-    </>
+      <section>
+        {groupRows.length > 0 && (
+          <>
+            <h2>{t.weeklyVolume}</h2>
+            <p className="muted small">{t.weeklyVolumeHint}</p>
+            <div className="filters">
+              <select aria-label={t.muscleGroups} value={chosen} onChange={(e) => setPicked(e.target.value)}>
+                {groupRows.map((r) => <option key={r.key} value={r.key}>{r.total ? r.name : `– ${r.name}`}</option>)}
+              </select>
+            </div>
+            <BarChart
+              key={chosen}
+              label={t.metric_volume}
+              unit="kg"
+              bars={weeks.map((w) => ({ label: dayMonth(w.week, 'short'), value: w.groups.get(chosen)?.volume ?? 0 }))}
+            />
+          </>
+        )}
+        {typeRows.length > 0 && (
+          <>
+            <h2>{t.monthlySessions}</h2>
+            <CountTable
+              label={t.monthlySessions}
+              columns={months.map((m) => localDate(`${m.month}-01`).toLocaleDateString(lang, { month: 'short', year: '2-digit' }))}
+              rows={typeRows.map((type) => ({ key: type.id, name: type.name, counts: months.map((m) => m.counts.get(type.id)) }))}
+            />
+          </>
+        )}
+      </section>
+    </div>
   )
 }
 
@@ -302,8 +344,6 @@ function CountTable({ label, columns, rows }: { label: string; columns: string[]
   )
 }
 
-type Chart = { key: string; label: string; unit?: string; points: { date: string; value: number }[] }
-
 // Actividades con rondas, peso y pasos, de lo más viejo a lo más nuevo. null = error.
 async function fetchBody() {
   const [rope, weights, steps] = await Promise.all([
@@ -323,8 +363,8 @@ async function fetchBody() {
   return rope && weights && steps && { rope, weights, steps }
 }
 
-function BodyAndCardio() {
-  const { t } = useI18n()
+function Body() {
+  const { t, lang } = useI18n()
   const [body, setBody] = useState<Awaited<ReturnType<typeof fetchBody>>>(null)
   const [error, setError] = useState(false)
   const [period, setPeriod] = useState<Period>('3')
@@ -334,35 +374,61 @@ function BodyAndCardio() {
   }, [])
 
   if (error) return <p role="alert" className="error">{t.loadError}</p>
-  if (!body || body.rope.length + body.weights.length + body.steps.length === 0) return null
+  if (!body) return null
+  if (body.rope.length + body.weights.length + body.steps.length === 0) return <p className="muted">{t.noBodyData}</p>
 
+  const since = periodStart(today(), PERIODS[period])
+  const inPeriod = <T extends { date: string }>(rows: T[]) => rows.filter((r) => since == null || r.date >= since)
+  const weights = inPeriod(body.weights).map((w) => ({ date: w.date, value: w.kg }))
+  const allSteps = body.steps.map((s) => ({ date: s.date, value: s.steps }))
+  const steps = inPeriod(allSteps)
+  const average = averageSteps(allSteps)
   const ropeTypes = new Map(body.rope.map((r) => [r.activity_type_id, r.activity_types.name]))
   const labels = { jumpMinutes: t.rope_jumpMinutes, rounds: t.field_rounds, jumps: t.field_jumps, best_streak: t.field_best_streak }
-  const since = periodStart(today(), PERIODS[period])
-  const all: Chart[] = [
-    ...[...ropeTypes].flatMap(([id, name]) =>
-      ROPE_METRICS.map((metric) => ({
-        key: `${id}-${metric}`,
-        label: `${name} · ${labels[metric]}`,
-        unit: metric === 'jumpMinutes' ? 'min' : undefined,
-        points: ropePoints(body.rope.filter((r) => r.activity_type_id === id), metric),
-      })),
-    ),
-    { key: 'weight', label: t.table_body_weights, unit: 'kg', points: body.weights.map((w) => ({ date: w.date, value: w.kg })) },
-    { key: 'steps', label: t.steps, points: body.steps.map((s) => ({ date: s.date, value: s.steps })) },
-  ]
-  const charts = all
-    .map((c) => ({ ...c, points: c.points.filter((p) => since == null || p.date >= since) }))
-    .filter((c) => c.points.length > 0)
 
   return (
-    <section>
-      <h2>{t.bodyAndCardio}</h2>
-      <div className="filters">
-        <PeriodSelect value={period} onChange={setPeriod} />
+    <>
+      <PeriodPicker value={period} onChange={setPeriod} />
+      <div className="cols">
+        {body.weights.length > 0 && (
+          <section>
+            <h2>{t.table_body_weights}</h2>
+            <Conclusion trend={bodyWeightTrend(weights)} unit="kg" />
+            <LineChart key={period} label={t.table_body_weights} unit="kg" points={weights} />
+            {weights.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
+          </section>
+        )}
+        {allSteps.length > 0 && (
+          <section>
+            <h2>{t.steps}</h2>
+            {average != null && (
+              <>
+                <p className="conclusion">{average.toLocaleString(lang)} {t.stepsPerDay}</p>
+                <p className="muted small">{t.stepsHint}</p>
+              </>
+            )}
+            <LineChart key={period} label={t.steps} points={steps} />
+            {steps.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
+          </section>
+        )}
+        {[...ropeTypes].map(([id, name]) => {
+          const sessions = inPeriod(body.rope.filter((r) => r.activity_type_id === id))
+          return (
+            <section key={id}>
+              <h2>{name}</h2>
+              {ROPE_METRICS.map((metric) => (
+                <LineChart
+                  key={`${period}-${metric}`}
+                  label={labels[metric]}
+                  unit={metric === 'jumpMinutes' ? 'min' : undefined}
+                  points={ropePoints(sessions, metric)}
+                />
+              ))}
+              {sessions.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
+            </section>
+          )
+        })}
       </div>
-      {charts.length === 0 && <p className="muted">{t.noDataInPeriod}</p>}
-      {charts.map(({ key, ...chart }) => <LineChart key={`${period}-${key}`} {...chart} />)}
-    </section>
+    </>
   )
 }

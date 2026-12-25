@@ -1282,6 +1282,39 @@ a.button.secondary {
   margin-bottom: 24px;
 }
 
+/* Progreso: cada sección abre con una conclusión */
+.stats .segmented {
+  margin-bottom: 16px;
+}
+
+.conclusion {
+  margin: 8px 0 4px;
+  font-size: 28px;
+  font-weight: 750;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.stats .chart {
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+
+.stats section > h2:first-child {
+  margin-top: 8px;
+}
+
+.stats section {
+  min-width: 0;
+  margin-bottom: 24px;
+}
+
+.stats > .segmented:first-of-type legend {
+  /* Oculta a la vista: las secciones se explican solas, pero el lector de pantalla necesita el nombre */
+  position: absolute;
+  clip-path: inset(50%);
+}
+
 /* Dos columnas en PC */
 @media (min-width: 900px) {
   main:has(.cols) {
