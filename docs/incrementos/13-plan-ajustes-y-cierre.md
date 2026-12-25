@@ -7,7 +7,7 @@ Rama: `feat/plan-settings`.
 - [x] **`feat: redesign routines and exercises`**
   Plan con dos secciones. Rutina en una sola pantalla: nombre, color, ejercicios, archivar y borrar solo sin sesiones.
   Catálogo, formulario de ejercicio y grupos musculares. Borrar se deshace desde un aviso.
-- [ ] **`feat: redesign settings and login`**
+- [x] **`feat: redesign settings and login`**
   Ajustes, tipos de actividad, exportar y login.
 - [ ] **`fix: undo workout deletion`**
   Historial sin ventanas del navegador: borrar una sesión se deshace, y reemplazar la que está en curso se pregunta en un panel.

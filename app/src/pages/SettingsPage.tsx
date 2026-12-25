@@ -3,6 +3,7 @@ import { version } from '../../package.json'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Lang } from '../lib/i18n'
+import PageHead from '../components/PageHead'
 import Segmented from '../components/Segmented'
 import { applyTheme, loadTheme, type Theme } from '../lib/theme'
 
@@ -23,11 +24,7 @@ export default function SettingsPage() {
 
   return (
     <>
-      <h1>{t.settings}</h1>
-      <nav className="menu">
-        <Link to="/ajustes/actividades">{t.activityTypes}</Link>
-        <Link to="/ajustes/exportar">{t.export}</Link>
-      </nav>
+      <PageHead title={t.settings} back="/" />
       <div className="settings">
         <Segmented<Lang>
           label={t.language}
@@ -45,12 +42,14 @@ export default function SettingsPage() {
             { value: 'dark', label: t.themeDark },
           ]}
         />
-        {error && <p role="alert" className="error">{t.signOutError}</p>}
-        <button type="button" onClick={signOut}>
-          {t.signOut}
-        </button>
-        <p className="muted">{t.version} {version}</p>
       </div>
+      <ul className="plan-list settings-links">
+        <li><Link to="/ajustes/actividades"><span><strong>{t.activityTypes}</strong><span className="muted">{t.activityTypesHint}</span></span></Link></li>
+        <li><Link to="/ajustes/exportar"><span><strong>{t.export}</strong><span className="muted">{t.exportHint}</span></span></Link></li>
+      </ul>
+      {error && <p role="alert" className="error">{t.signOutError}</p>}
+      <button type="button" className="secondary wide" onClick={signOut}>{t.signOut}</button>
+      <p className="muted small">Gymbo {version}</p>
     </>
   )
 }

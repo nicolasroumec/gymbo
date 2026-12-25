@@ -16,13 +16,14 @@ export default function LoginPage() {
     setError(null)
     // Si sale bien, App se entera por onAuthStateChange y redirige solo.
     const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) setError(error.status === 400 ? 'wrongCredentials' : 'networkError')
+    if (error) setError(error.code === 'email_not_confirmed' ? 'emailNotConfirmed' : error.status === 400 ? 'wrongCredentials' : 'networkError')
     setLoading(false)
   }
 
   return (
     <main className="login">
       <h1>Gymbo</h1>
+      <p className="muted">{t.tagline}</p>
       <form onSubmit={handleSubmit}>
         <label>
           {t.email}
@@ -39,7 +40,7 @@ export default function LoginPage() {
           />
         </label>
         {error && <p role="alert" className="error">{t[error]}</p>}
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="primary wide" disabled={loading}>
           {loading ? t.signingIn : t.signIn}
         </button>
       </form>

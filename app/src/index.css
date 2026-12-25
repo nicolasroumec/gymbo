@@ -256,53 +256,6 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-/* Links de Plan y Ajustes a cada pantalla */
-.menu {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 24px;
-}
-
-.menu a {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 1px solid var(--border);
-}
-
-/* Filas editables: nombre arriba a lo ancho, controles abajo (entra en 360 px) */
-.rows {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.rows li,
-form.rows {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.rows input {
-  flex: 1 1 100%;
-}
-
-.rows select {
-  flex: 1;
-  width: auto;
-}
-
-.rows .archived input {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
 .muted {
   color: var(--muted);
 }
@@ -367,6 +320,16 @@ form.rows {
   padding-top: 15svh;
 }
 
+.login h1 {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+
+.plan-list.settings-links {
+  margin: 24px 0;
+}
 
 /* Campo con etiqueta arriba */
 .field {
@@ -862,28 +825,6 @@ body:has(.resume) .toast {
 /* Lugar para que la barra no tape los últimos botones */
 .rest-spacer {
   height: 64px;
-}
-
-/* Grupo de checkboxes (campos de un tipo de actividad): ocupa todo el ancho de la fila */
-.fields {
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  margin: 0;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.fields legend {
-  padding: 0 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.rows .fields input {
-  flex: none;
 }
 
 h2 {
