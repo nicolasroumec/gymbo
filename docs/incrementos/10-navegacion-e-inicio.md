@@ -12,4 +12,4 @@ Rama: `feat/home`.
   Barra de la semana, rutina que toca, objetivos, otra rutina y sesión libre. Se separa de `WorkoutPage`.
 - [x] **`feat: add quick logging panels`**
   Actividad, peso y pasos. Se borra `RegisterPage`.
-- [ ] **`docs: close increment 10`**
+- [x] **`docs: close increment 10`**
