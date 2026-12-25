@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import { loadDraft, repeatDraft, saveDraft, setsToNotation, workoutToDraft, type Draft } from '../lib/draft'
 import { formatDate } from '../lib/history'
+import DiscardedToast from '../components/DiscardedToast'
 import { format } from '../lib/sets'
 
 export default function WorkoutDetailPage() {
@@ -80,6 +81,7 @@ export default function WorkoutDetailPage() {
           <button className="secondary" onClick={remove} disabled={busy}>{t.delete}</button>
         </div>
       )}
+      <DiscardedToast />
     </>
   )
 }

@@ -425,7 +425,34 @@ form.rows {
   overflow-wrap: anywhere;
 }
 
-.session .icon-button {
+.session > header button {
+  flex: none;
+  margin-left: auto;
+}
+
+.hint p {
+  margin: 0;
+}
+
+/* Resumen al terminar */
+.summary {
+  margin: 0;
+}
+
+.summary div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--border);
+}
+
+.summary dd {
+  margin: 0;
+  font-size: 22px;
+}
+
+.session > header .icon-button {
   margin-left: -10px;
 }
 
@@ -802,6 +829,34 @@ details[open] summary::before {
   color: inherit;
   background: none;
   border: 1px solid currentColor;
+}
+
+/* Sesión en curso: barra sobre las pestañas que vuelve a la sesión */
+.resume {
+  position: fixed;
+  inset: auto 0 var(--tabs-h) var(--side-w);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  color: var(--bg);
+  background: var(--text);
+  text-decoration: none;
+}
+
+.resume .num {
+  font-size: 20px;
+}
+
+body:has(.resume) main {
+  padding-bottom: calc(var(--tabs-h) + 72px);
+}
+
+body:has(.resume) .toast {
+  bottom: calc(var(--tabs-h) + 68px);
 }
 
 /* Lugar para que la barra no tape los últimos botones */

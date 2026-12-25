@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  draftFromRecipe, draftToRows, groupSupersets, isComplete, isStarted, newDraft, nextOpen, openTogether, repeatDraft, repTarget, workoutToDraft, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
+  draftFromRecipe, draftToRows, groupSupersets, isComplete, isStarted, newDraft, nextOpen, openTogether, repeatDraft, repTarget, workoutToDraft, parseDraft, setCounts, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
 } from './draft'
 import { format, parse } from './sets'
 import type { PastSet } from './previous'
@@ -229,6 +229,11 @@ describe('ejercicio abierto', () => {
     expect(isComplete(ex('a', [true, true]))).toBe(true)
     expect(isComplete(ex('a', [true, false]))).toBe(false)
     expect(isComplete(ex('a', []))).toBe(false)
+  })
+
+  it('cuenta las series hechas y las totales', () => {
+    expect(setCounts([ex('a', [true, false]), ex('b', [true])])).toEqual({ done: 2, total: 3 })
+    expect(setCounts([])).toEqual({ done: 0, total: 0 })
   })
 
   it('sigue abierto mientras le falten series y después pasa al siguiente sin terminar', () => {

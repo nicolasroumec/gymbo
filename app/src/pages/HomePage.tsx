@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import Disc from '../components/Disc'
+import DiscardedToast from '../components/DiscardedToast'
 import Icon from '../components/Icon'
 import LogPanel, { type LogKind } from '../components/LogPanel'
 import Panel from '../components/Panel'
@@ -213,6 +214,7 @@ export default function HomePage() {
       )}
       {/* Con el panel abierto, el aviso se muestra adentro del panel */}
       <Toast toast={logging ? null : toast} onDone={() => setToast(null)} />
+      <DiscardedToast />
 
       {choosing && (
         <Panel title={t.chooseRoutine} onClose={() => setChoosing(false)}>

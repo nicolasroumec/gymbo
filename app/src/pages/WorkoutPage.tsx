@@ -9,7 +9,7 @@ import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import { filterExercises } from '../lib/exercises'
 import {
-  draftToRows, emptySet, groupSupersets, isComplete, isStarted, loadDraft, newDraft, nextOpen, openTogether, readSet, repTarget, saveDraft, setsFromNotation,
+  draftToRows, emptySet, groupSupersets, isComplete, isStarted, loadDraft, newDraft, nextOpen, openTogether, readSet, repTarget, saveDraft, setCounts, setsFromNotation,
   setsToNotation, setText, SET_TYPES, TEMPOS, toggleDone,
   type Draft, type DraftExercise, type DraftSet, type SetType, type Tempo,
 } from '../lib/draft'
@@ -69,6 +69,7 @@ export default function WorkoutPage() {
   const shownId = useRef(openId)
   // Panel abierto: las opciones de un ejercicio o, con set, las de una de sus series.
   const [panel, setPanel] = useState<{ exerciseId: string; set?: number } | null>(null)
+  const [finishing, setFinishing] = useState(false) // resumen de Terminar abierto
   const [toast, setToast] = useState<ToastData | null>(null)
 
   // Cada cambio queda en localStorage: si se corta la señal o se cierra la pestaña, no se pierde nada.
@@ -138,6 +139,7 @@ export default function WorkoutPage() {
 
   function closePanel() {
     setPanel(null)
+    setFinishing(false)
     setMessage(null)
   }
 
@@ -176,16 +178,13 @@ export default function WorkoutPage() {
     })
   }
 
-  function discard() {
-    if (confirm(t.confirmDiscard)) leave(false)
-  }
-
   // Limpia el borrador y sale: a Inicio, o al detalle si se estaba corrigiendo una sesión guardada.
   // Se guarda directo y no con setDraft: al cambiar de pantalla, el efecto que persiste el borrador no llega a correr.
-  function leave(saved: boolean) {
+  // Si se descartó, la pantalla siguiente ofrece deshacerlo.
+  function leave(state: { saved: true } | { discarded: Draft }) {
     saveDraft(newDraft())
     rest.stop()
-    navigate(draft.editing ? `/historial/${draft.workout_id}` : '/', { replace: true, state: { saved } })
+    navigate(draft.editing ? `/historial/${draft.workout_id}` : '/', { replace: true, state })
   }
 
   async function save() {
@@ -201,7 +200,7 @@ export default function WorkoutPage() {
     setSaving(false)
     if (inserted.error) return setMessage('saveError')
     // Recién con el OK de Supabase se descarta el borrador.
-    leave(true)
+    leave({ saved: true })
   }
 
   // Marca o desmarca una serie. Al completar el ejercicio (o su superserie) se abre el siguiente.
@@ -221,6 +220,14 @@ export default function WorkoutPage() {
     rest.start(ex.rest_s ?? REST_S)
     setOpenId(nextOpen(exercises, ex.exercise_id))
   }
+
+  // Para cada serie del ejercicio, si es récord.
+  const recordFlags = (ex: DraftExercise) =>
+    sessionRecords(records.filter((r) => r.exercise_id === ex.exercise_id), ex.sets.map((s) => {
+      const values = s.done ? readSet(s) : null
+      return values && { ...values, set_type: s.set_type ?? 'normal' }
+    }))
+  const counts = setCounts(draft.exercises)
 
   const panelIndex = draft.exercises.findIndex((e) => e.exercise_id === panel?.exerciseId)
   const panelExercise = draft.exercises[panelIndex] as DraftExercise | undefined
@@ -244,8 +251,9 @@ export default function WorkoutPage() {
           <Icon name="back" />
         </Link>
         <h1>{draft.editing && `${t.edit}: `}{routine?.name ?? t.freeWorkout}</h1>
+        {isStarted(draft) && <button type="button" className="secondary" onClick={() => setFinishing(true)}>{t.finish}</button>}
       </header>
-      {message && !panel && <p role="alert" className="error">{t[message]}</p>}
+      {message && !panel && !finishing && <p role="alert" className="error">{t[message]}</p>}
 
       {total > 0 && (
         <>
@@ -284,10 +292,7 @@ export default function WorkoutPage() {
 
         const prev = previous.get(ex.exercise_id) ?? []
         const targets = info ? progressionTargets(past, ex.exercise_id, draft.routine_id ?? null, ex, weightStep(info)) : null
-        const isRecord = sessionRecords(records.filter((r) => r.exercise_id === ex.exercise_id), ex.sets.map((s) => {
-          const values = s.done ? readSet(s) : null
-          return values && { ...values, set_type: s.set_type ?? 'normal' }
-        }))
+        const isRecord = recordFlags(ex)
         const details = [reps && `${reps} ${t.reps.toLowerCase()}`, ex.tempo && `${t.tempo}: ${t[`tempo_${ex.tempo}`].toLowerCase()}`, info?.notes]
         return (
           <Fragment key={ex.exercise_id}>
@@ -348,7 +353,12 @@ export default function WorkoutPage() {
         )
       })}
 
-      {total > 0 && completed === total && <p role="status" className="hint">{t.allDone}</p>}
+      {total > 0 && completed === total && (
+        <div className="hint">
+          <p role="status">{t.allDone}</p>
+          <button type="button" className="primary wide" onClick={() => setFinishing(true)}>{t.finishWorkout}</button>
+        </div>
+      )}
 
       <div className="add-exercise">
         <input type="search" placeholder={t.addExercise} aria-label={t.addExercise} value={query}
@@ -365,18 +375,6 @@ export default function WorkoutPage() {
           </ul>
         )}
       </div>
-
-      {/* Provisorio: fecha, guardar y descartar pasan al resumen de Terminar */}
-      {isStarted(draft) && (
-        <>
-          <label className="field">
-            {t.date}
-            <input type="date" value={draft.date} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} />
-          </label>
-          <button className="primary wide" onClick={save} disabled={saving}>{saving ? t.saving : t.saveWorkout}</button>
-          <button className="danger wide" onClick={discard}>{draft.editing ? t.cancelEdit : t.discardWorkout}</button>
-        </>
-      )}
 
       {rest.left !== null && (
         <>
@@ -447,6 +445,26 @@ export default function WorkoutPage() {
             </label>
             <button type="button" className="primary wide" onClick={closePanel}>{t.ready}</button>
             <button type="button" className="danger wide" onClick={() => removeSet(panelIndex, panel.set!)}>{t.removeSet}</button>
+          </div>
+        </Panel>
+      )}
+      {finishing && (
+        <Panel title={draft.editing ? t.saveChanges : t.finishWorkout} onClose={closePanel}>
+          <div className="options">
+            <dl className="summary">
+              <div><dt>{t.setsDone}</dt><dd className="num">{counts.done} {t.of} {counts.total}</dd></div>
+              <div><dt>{t.records}</dt><dd className="num">{draft.exercises.flatMap(recordFlags).filter(Boolean).length}</dd></div>
+            </dl>
+            {counts.done < counts.total && <p className="muted small">{t.undoneNotSaved}</p>}
+            <label className="field">
+              {t.date}
+              <input type="date" value={draft.date} onChange={(e) => setDraft((d) => ({ ...d, date: e.target.value }))} />
+            </label>
+            {message && <p role="alert" className="error">{t[message]}</p>}
+            <button type="button" className="primary wide" onClick={save} disabled={saving}>{saving ? t.saving : t.saveWorkout}</button>
+            <button type="button" className="danger wide" onClick={() => leave({ discarded: draft })} disabled={saving}>
+              {draft.editing ? t.cancelEdit : t.discardWorkout}
+            </button>
           </div>
         </Panel>
       )}

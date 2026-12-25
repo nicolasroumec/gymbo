@@ -52,6 +52,12 @@ export function groupSupersets(exercises: DraftExercise[]): DraftExercise[] {
 // Un ejercicio está completo cuando tiene series y todas están tildadas.
 export const isComplete = (e: DraftExercise): boolean => e.sets.length > 0 && e.sets.every((s) => s.done)
 
+// Para el resumen al terminar: series hechas y series en total.
+export function setCounts(exercises: DraftExercise[]): { done: number; total: number } {
+  const sets = exercises.flatMap((e) => e.sets)
+  return { done: sets.filter((s) => s.done).length, total: sets.length }
+}
+
 // Los ejercicios que se abren y se completan juntos: los de la misma superserie, o el ejercicio solo.
 export function openTogether(exercises: DraftExercise[], exerciseId: string | null): DraftExercise[] {
   const open = exercises.find((e) => e.exercise_id === exerciseId)
