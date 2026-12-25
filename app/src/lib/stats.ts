@@ -58,9 +58,11 @@ function nextWeek(week: string): string {
   return d.toLocaleDateString('sv')
 }
 
-function nextMonth(month: string): string {
-  const [y, m] = month.split('-').map(Number)
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`
+// Corre un mes YYYY-MM: 1 = el siguiente, -1 = el anterior.
+export function addMonths(month: string, months = 1): string {
+  const d = localDate(`${month}-01`)
+  d.setMonth(d.getMonth() + months)
+  return d.toLocaleDateString('sv').slice(0, 7)
 }
 
 // Todos los períodos entre el primero con datos y el de hoy, también los vacíos: un hueco en el gráfico tiene que verse.
@@ -97,7 +99,7 @@ export type MonthStats = { month: string; counts: Map<string, number> } // month
 // Cuántas veces se hizo cada cosa por mes.
 export function monthlyFrequency(entries: FrequencyEntry[], today: string): MonthStats[] {
   const months = new Map<string, MonthStats['counts']>(
-    fillPeriods(entries.map((e) => e.date.slice(0, 7)), today.slice(0, 7), nextMonth).map((m) => [m, new Map()]),
+    fillPeriods(entries.map((e) => e.date.slice(0, 7)), today.slice(0, 7), addMonths).map((m) => [m, new Map()]),
   )
   for (const e of entries) {
     const counts = months.get(e.date.slice(0, 7))!
