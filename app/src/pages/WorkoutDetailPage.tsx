@@ -56,7 +56,7 @@ export default function WorkoutDetailPage() {
       {routineName && <p className="muted">{routineName}</p>}
 
       {workout?.exercises.map((ex, i) => {
-        const special = ex.sets.flatMap((s, j) => (s.set_type && s.set_type !== 'normal' ? [`${j + 1}: ${t[`setShort_${s.set_type}`]}`] : []))
+        const special = ex.sets.flatMap((s, j) => (s.set_type && s.set_type !== 'normal' ? [`${j + 1}: ${t[`setType_${s.set_type}`]}`] : []))
         return (
           <section key={i} className={ex.superset ? 'card superset' : 'card'}>
             {ex.superset && <p className="tag">{t.superset} {ex.superset}</p>}

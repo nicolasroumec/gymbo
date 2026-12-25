@@ -2,12 +2,15 @@ import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react
 import { Link, useNavigate } from 'react-router-dom'
 import Disc from '../components/Disc'
 import Icon from '../components/Icon'
+import Panel from '../components/Panel'
+import Segmented from '../components/Segmented'
+import Toast, { type ToastData } from '../components/Toast'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import { filterExercises } from '../lib/exercises'
 import {
-  draftToRows, emptySet, groupSupersets, isComplete, isStarted, loadDraft, newDraft, nextOpen, nextSetType, openTogether, readSet, repTarget, saveDraft, setsFromNotation,
-  setsToNotation, setText, TEMPOS, toggleDone,
+  draftToRows, emptySet, groupSupersets, isComplete, isStarted, loadDraft, newDraft, nextOpen, openTogether, readSet, repTarget, saveDraft, setsFromNotation,
+  setsToNotation, setText, SET_TYPES, TEMPOS, toggleDone,
   type Draft, type DraftExercise, type DraftSet, type SetType, type Tempo,
 } from '../lib/draft'
 import { fetchPast } from '../lib/pastSets'
@@ -64,6 +67,9 @@ export default function WorkoutPage() {
   // El ejercicio abierto (con los de su superserie); null = todos plegados.
   const [openId, setOpenId] = useState(() => nextOpen(draft.exercises, null))
   const shownId = useRef(openId)
+  // Panel abierto: las opciones de un ejercicio o, con set, las de una de sus series.
+  const [panel, setPanel] = useState<{ exerciseId: string; set?: number } | null>(null)
+  const [toast, setToast] = useState<ToastData | null>(null)
 
   // Cada cambio queda en localStorage: si se corta la señal o se cierra la pestaña, no se pierde nada.
   useEffect(() => saveDraft(draft), [draft])
@@ -102,9 +108,10 @@ export default function WorkoutPage() {
     setQuery('')
     const history = await fetchHistory(id, draft.workout_id)
     if (!history) setMessage('loadError')
-    setPast((p) => [...p, ...(history?.past ?? [])])
-    setRecords((r) => [...r, ...(history?.records ?? [])])
-    // Arranca con las filas de la vez anterior y sus tipos (el calentamiento vuelve a ser C). set_type viene validado por la base.
+    // Si ya estaba (se quitó y se vuelve a agregar), se reemplaza: con las series repetidas, el objetivo saldría mal.
+    setPast((p) => [...p.filter((s) => s.exercise_id !== id), ...(history?.past ?? [])])
+    setRecords((r) => [...r.filter((s) => s.exercise_id !== id), ...(history?.records ?? [])])
+    // Arranca con las filas de la vez anterior y sus tipos (el calentamiento vuelve a ser calentamiento). set_type viene validado por la base.
     const prevSets = previousSets(history?.past ?? [], null).get(id) ?? []
     const sets = prevSets.length ? prevSets.map((p) => emptySet(p.set_type as SetType)) : [emptySet()]
     setDraft((d) => ({ ...d, exercises: [...d.exercises, { exercise_id: id, sets }] }))
@@ -118,17 +125,55 @@ export default function WorkoutPage() {
     })
   }
 
-  // Atajo: "8-6-4 x 20" reemplaza la grilla del ejercicio.
+  // Atajo: "8-6-4 x 20" reemplaza la grilla del ejercicio, con todas las series hechas.
   function applyNotation(index: number, form: HTMLFormElement) {
     const parsed = parse(String(new FormData(form).get('notation') ?? ''))
     if (!parsed || parsed.length === 0) return setMessage('invalidNotation')
-    updateExercise(index, { sets: setsFromNotation(draft.exercises[index].sets, parsed) })
-    setMessage(null)
-    form.reset()
+    const ex = draft.exercises[index]
+    const exercises = draft.exercises.with(index, { ...ex, sets: setsFromNotation(ex.sets, parsed) })
+    setDraft({ ...draft, exercises })
+    closePanel()
+    setOpenId(nextOpen(exercises, ex.exercise_id))
   }
 
+  function closePanel() {
+    setPanel(null)
+    setMessage(null)
+  }
+
+  // Quitar es inmediato y se deshace desde el aviso. Deshacer reinserta solo lo quitado: lo cargado mientras tanto queda.
   function removeExercise(index: number) {
-    setDraft((d) => ({ ...d, exercises: d.exercises.filter((_, i) => i !== index) }))
+    const ex = draft.exercises[index]
+    const exercises = draft.exercises.toSpliced(index, 1)
+    setDraft({ ...draft, exercises })
+    closePanel()
+    setOpenId(nextOpen(exercises, null))
+    setToast({
+      text: t.exerciseRemoved,
+      onUndo: () => {
+        // Si mientras tanto se volvió a agregar a mano, no se duplica.
+        setDraft((d) => d.exercises.some((e) => e.exercise_id === ex.exercise_id) ? d : { ...d, exercises: groupSupersets(d.exercises.toSpliced(index, 0, ex)) })
+        setOpenId(ex.exercise_id)
+        setToast(null)
+      },
+    })
+  }
+
+  function removeSet(index: number, setIndex: number) {
+    const ex = draft.exercises[index]
+    const removed = ex.sets[setIndex]
+    updateExercise(index, { sets: ex.sets.toSpliced(setIndex, 1) })
+    closePanel()
+    setToast({
+      text: t.setRemoved,
+      onUndo: () => {
+        setDraft((d) => ({
+          ...d,
+          exercises: d.exercises.map((e) => (e.exercise_id === ex.exercise_id ? { ...e, sets: e.sets.toSpliced(setIndex, 0, removed) } : e)),
+        }))
+        setToast(null)
+      },
+    })
   }
 
   function discard() {
@@ -177,6 +222,16 @@ export default function WorkoutPage() {
     setOpenId(nextOpen(exercises, ex.exercise_id))
   }
 
+  const panelIndex = draft.exercises.findIndex((e) => e.exercise_id === panel?.exerciseId)
+  const panelExercise = draft.exercises[panelIndex] as DraftExercise | undefined
+  const panelSet = panel?.set === undefined ? undefined : panelExercise?.sets[panel.set]
+  const panelName = catalog.find((c) => c.id === panel?.exerciseId)?.name ?? ''
+
+  function updatePanelSet(patch: Partial<DraftSet>) {
+    if (!panelExercise || !panelSet || panel?.set === undefined) return
+    updateExercise(panelIndex, { sets: panelExercise.sets.with(panel.set, { ...panelSet, ...patch }) })
+  }
+
   const open = new Set(openTogether(draft.exercises, openId).map((e) => e.exercise_id))
   const completed = draft.exercises.filter(isComplete).length
   const total = draft.exercises.length
@@ -190,7 +245,7 @@ export default function WorkoutPage() {
         </Link>
         <h1>{draft.editing && `${t.edit}: `}{routine?.name ?? t.freeWorkout}</h1>
       </header>
-      {message && <p role="alert" className="error">{t[message]}</p>}
+      {message && !panel && <p role="alert" className="error">{t[message]}</p>}
 
       {total > 0 && (
         <>
@@ -229,7 +284,6 @@ export default function WorkoutPage() {
 
         const prev = previous.get(ex.exercise_id) ?? []
         const targets = info ? progressionTargets(past, ex.exercise_id, draft.routine_id ?? null, ex, weightStep(info)) : null
-        const noted = ex.sets.filter((s) => s.notes?.trim()).length
         const isRecord = sessionRecords(records.filter((r) => r.exercise_id === ex.exercise_id), ex.sets.map((s) => {
           const values = s.done ? readSet(s) : null
           return values && { ...values, set_type: s.set_type ?? 'normal' }
@@ -239,7 +293,13 @@ export default function WorkoutPage() {
           <Fragment key={ex.exercise_id}>
             {supersetNote}
             <section className="exercise" id={`ex-${ex.exercise_id}`}>
-              <h2 tabIndex={-1}>{info?.name}</h2>
+              <header>
+                <h2 tabIndex={-1}>{info?.name}</h2>
+                <button type="button" className="icon-button dots" aria-label={`${t.options}: ${info?.name ?? ''}`}
+                  onClick={() => setPanel({ exerciseId: ex.exercise_id })}>
+                  <Icon name="dots" />
+                </button>
+              </header>
               <p className="muted small">{details.filter(Boolean).join(' · ')}</p>
               {targets && ex.sets.some((s) => !s.done) && (
                 <button type="button" className="use-target" onClick={() => updateExercise(i, { sets: acceptTargets(ex.sets, targets) })}>
@@ -260,13 +320,14 @@ export default function WorkoutPage() {
                   const type = s.set_type ?? 'normal'
                   return (
                     <Fragment key={j}>
-                      <button type="button" className="set-type" aria-label={`${t.setNumber} ${j + 1}: ${t[`setType_${type}`]}`}
-                        onClick={() => update({ ...s, set_type: nextSetType(type) })}>
+                      <button type="button" className="set-type" aria-label={`${t.setNumber} ${j + 1}: ${t[`setType_${type}`]}. ${t.options}`}
+                        onClick={() => setPanel({ exerciseId: ex.exercise_id, set: j })}>
                         {j + 1}
                       </button>
                       <div className="previous">
                         <span className="num">{!p ? '–' : pv.kg ? `${pv.kg} × ${pv.reps}` : pv.reps}</span>
                         {type !== 'normal' && <span>{t[`setType_${type}`]}</span>}
+                        {s.notes?.trim() && <span>{t.withNote}</span>}
                         {isRecord[j] && <strong>{t.newRecord}</strong>}
                       </div>
                       <input inputMode="decimal" autoComplete="off" aria-label={`${t.kg}, ${t.setNumber} ${j + 1}`} placeholder={pv.kg} value={s.kg}
@@ -282,32 +343,6 @@ export default function WorkoutPage() {
                 })}
               </div>
               <button type="button" className="secondary wide" onClick={() => updateExercise(i, { sets: [...ex.sets, emptySet()] })}>{t.addSet}</button>
-              {/* Provisorio: pasa a los paneles de ⋯ y del número de serie */}
-              <details className="set-notes">
-                <summary>{t.moreOptions}{noted > 0 && ` (${noted})`}</summary>
-                <div className="actions compact">
-                  <select aria-label={t.tempo} value={ex.tempo ?? ''}
-                    onChange={(e) => updateExercise(i, { tempo: (e.target.value || null) as Tempo | null })}>
-                    <option value="">{t.noTempo}</option>
-                    {TEMPOS.map((tempo) => <option key={tempo} value={tempo}>{t[`tempo_${tempo}`]}</option>)}
-                  </select>
-                  <select aria-label={t.superset} value={ex.superset ?? ''}
-                    onChange={(e) => updateExercise(i, { superset: e.target.value ? Number(e.target.value) : null })}>
-                    <option value="">{t.noSuperset}</option>
-                    {[1, 2, 3, 4].map((n) => <option key={n} value={n}>{t.superset} {n}</option>)}
-                  </select>
-                </div>
-                {ex.sets.map((s, j) => (
-                  <input key={j} aria-label={`${t.note} ${j + 1}`} placeholder={`${t.note}, ${t.setNumber.toLowerCase()} ${j + 1}`} value={s.notes ?? ''}
-                    onChange={(e) => updateExercise(i, { sets: ex.sets.map((x, k) => (k === j ? { ...x, notes: e.target.value } : x)) })} />
-                ))}
-                <form className="notation" onSubmit={(e) => { e.preventDefault(); applyNotation(i, e.currentTarget) }}>
-                  <input name="notation" autoComplete="off" aria-label={t.notation}
-                    placeholder={format(setsToNotation(ex.sets)) || t.notationExample} />
-                  <button type="submit" className="secondary">{t.apply}</button>
-                </form>
-                <button type="button" className="secondary wide" onClick={() => removeExercise(i)}>{t.removeExercise}</button>
-              </details>
             </section>
           </Fragment>
         )
@@ -354,6 +389,68 @@ export default function WorkoutPage() {
           </div>
         </>
       )}
+
+      {panel && panelExercise && !panelSet && (
+        <Panel title={panelName} onClose={closePanel}>
+          <div className="options">
+            <div>
+              <Segmented<Tempo | ''>
+                label={t.tempo}
+                value={panelExercise.tempo ?? ''}
+                onChange={(tempo) => updateExercise(panelIndex, { tempo: tempo || null })}
+                options={[{ value: '', label: t.tempoNone }, ...TEMPOS.map((x) => ({ value: x, label: t[`tempo_${x}`] }))]}
+              />
+              <p className="muted small">{t.tempoHint}</p>
+            </div>
+            <div>
+              <Segmented
+                label={t.superset}
+                value={String(panelExercise.superset ?? '')}
+                onChange={(n) => updateExercise(panelIndex, { superset: n ? Number(n) : null })}
+                options={[{ value: '', label: t.no }, ...['1', '2', '3', '4'].map((n) => ({ value: n, label: n }))]}
+              />
+              <p className="muted small">{t.supersetHelp}</p>
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); applyNotation(panelIndex, e.currentTarget) }}>
+              <label htmlFor="notation">{t.notation}</label>
+              <div className="notation">
+                <input id="notation" name="notation" autoComplete="off" placeholder={format(setsToNotation(panelExercise.sets)) || t.notationExample} />
+                <button type="submit" className="secondary">{t.apply}</button>
+              </div>
+              {message && <p role="alert" className="error">{t[message]}</p>}
+              <p className="muted small">{t.notationHint}</p>
+            </form>
+            <button type="button" className="primary wide" onClick={closePanel}>{t.ready}</button>
+            <button type="button" className="danger wide" onClick={() => removeExercise(panelIndex)}>{t.removeExercise}</button>
+          </div>
+        </Panel>
+      )}
+
+      {panel?.set !== undefined && panelSet && (
+        <Panel title={`${t.setNumber} ${panel.set + 1}`} onClose={closePanel}>
+          <div className="options">
+            <fieldset className="choices">
+              <legend>{t.defaultSetType}</legend>
+              {SET_TYPES.map((type) => (
+                <label key={type}>
+                  <input type="radio" name="set-type" checked={(panelSet.set_type ?? 'normal') === type} onChange={() => updatePanelSet({ set_type: type })} />
+                  <span>
+                    <strong>{t[`setType_${type}`]}</strong>
+                    <span className="muted small">{t[`setHelp_${type}`]}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <label className="field">
+              {t.note}
+              <input autoComplete="off" value={panelSet.notes ?? ''} onChange={(e) => updatePanelSet({ notes: e.target.value })} />
+            </label>
+            <button type="button" className="primary wide" onClick={closePanel}>{t.ready}</button>
+            <button type="button" className="danger wide" onClick={() => removeSet(panelIndex, panel.set!)}>{t.removeSet}</button>
+          </div>
+        </Panel>
+      )}
+      <Toast toast={toast} onDone={() => setToast(null)} />
     </main>
   )
 }

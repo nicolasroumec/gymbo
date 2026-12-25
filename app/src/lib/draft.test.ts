@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  draftFromRecipe, draftToRows, groupSupersets, isComplete, isStarted, newDraft, nextOpen, openTogether, repeatDraft, repTarget, workoutToDraft, nextSetType, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
+  draftFromRecipe, draftToRows, groupSupersets, isComplete, isStarted, newDraft, nextOpen, openTogether, repeatDraft, repTarget, workoutToDraft, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
 } from './draft'
 import { format, parse } from './sets'
 import type { PastSet } from './previous'
@@ -94,14 +94,6 @@ describe('nota de la serie', () => {
     const noted = { ...set('20', '8'), notes: 'con cinturón' }
     expect(setsFromNotation([noted], parse('6 x 25')!)[0].notes).toBe('con cinturón')
     expect(repeatDraft(draft([noted]), 'nuevo', '2026-01-09').exercises[0].sets[0].notes).toBeUndefined()
-  })
-})
-
-describe('nextSetType', () => {
-  it('recorre los tipos y vuelve a normal', () => {
-    expect(nextSetType(undefined)).toBe('warmup')
-    expect(nextSetType('warmup')).toBe('drop')
-    expect(nextSetType('rest_pause')).toBe('normal')
   })
 })
 

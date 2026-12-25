@@ -39,11 +39,6 @@ export const isStarted = (d: Draft | null): boolean => d !== null && (d.exercise
 
 export const emptySet = (set_type: SetType = 'normal'): DraftSet => ({ kg: '', reps: '', done: false, set_type })
 
-// Tocar el número de serie pasa al tipo siguiente: normal → C → D → F → RP → normal.
-export function nextSetType(current: SetType | undefined): SetType {
-  return SET_TYPES[(SET_TYPES.indexOf(current ?? 'normal') + 1) % SET_TYPES.length]
-}
-
 // Reordena para que los ejercicios de una misma superserie queden juntos, donde aparece el primero. Orden estable.
 export function groupSupersets(exercises: DraftExercise[]): DraftExercise[] {
   const firstIndex = (e: DraftExercise, i: number) =>

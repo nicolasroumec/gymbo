@@ -10,7 +10,7 @@ Rama: `feat/session`.
   Hora de fin en localStorage, con test. Vibra al terminar en cualquier pantalla.
 - [x] **`feat: redesign workout screen`**
   Pantalla completa, un ejercicio abierto y grilla nueva.
-- [ ] **`feat: move exercise and set options to panels`**
+- [x] **`feat: move exercise and set options to panels`**
   `⋯` del ejercicio, y tipo y nota desde el número de serie.
 - [ ] **`feat: add session bar and finish summary`**
   Barra "Sesión en curso" y resumen antes de guardar.
