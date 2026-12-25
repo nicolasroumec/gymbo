@@ -289,7 +289,7 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
   - Volumen: el grupo con más series en las últimas 4 semanas; si hay empate, ninguno.
   - Pasos: promedio de los últimos 7 registros.
 - La dirección del historial lleva el día (`/historial/2026-01-08`) o el mes (`/historial/2026-01`): editar una sesión vuelve a su día. No hay pantalla de detalle aparte.
-- Borrar una sesión guardada pide confirmación; borrar una actividad se deshace desde un aviso.
+- Borrar una sesión o una actividad se deshace desde un aviso. Repetir o editar con otra sesión en curso pregunta en un panel.
 - Dos columnas en PC.
 - [x] "¿Mejoré en press plano este año?" se lee en la primera línea de Fuerza.
 - [x] Se ve la constancia de un mes entero sin deslizar, en 360 px.

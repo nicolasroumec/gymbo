@@ -5,7 +5,7 @@ import { useI18n, type Texts } from '../lib/i18n'
 import { EQUIPMENT, toExerciseRow, type Equipment, type ExerciseForm } from '../lib/exercises'
 import { formatTimestamp, parseTimestamp, videoLink } from '../lib/video'
 import { dbErrorKey } from '../lib/dbErrors'
-import type { Deleted } from '../components/DeletedToast'
+import type { Deleted } from '../lib/restore'
 import PageHead from '../components/PageHead'
 import type { Tables } from '../lib/database.types'
 

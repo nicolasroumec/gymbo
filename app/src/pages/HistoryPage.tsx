@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import Disc from '../components/Disc'
 import DiscardedToast from '../components/DiscardedToast'
 import Icon from '../components/Icon'
+import Panel from '../components/Panel'
 import Toast, { type ToastData } from '../components/Toast'
 import { filledFields } from '../lib/activities'
-import { loadDraft, repeatDraft, saveDraft, setsToNotation, workoutToDraft, type Draft } from '../lib/draft'
+import { isStarted, loadDraft, repeatDraft, saveDraft, setsToNotation, workoutToDraft, type Draft } from '../lib/draft'
 import { localDate, readDay } from '../lib/history'
+import { restore, type Deleted } from '../lib/restore'
 import { format } from '../lib/sets'
 import { addMonths } from '../lib/stats'
 import { monthDays, weekDays } from '../lib/week'
@@ -67,17 +69,31 @@ export default function HistoryPage() {
   // replace: tocar varios días no llena el botón atrás.
   const show = (target: string) => navigate(`/historial/${target}`, { replace: true })
 
+  function offerUndo(text: string, undo: () => Promise<boolean>) {
+    const onUndo = async () => {
+      const ok = await undo()
+      setToast(ok ? null : { text: t.saveError, onUndo })
+      if (ok) reload()
+    }
+    setToast({ text, onUndo })
+  }
+
   async function removeActivity(id: string) {
     // La base devuelve la fila borrada: Deshacer la vuelve a insertar igual, con su mismo id.
     const { data, error } = await supabase.from('activities').delete().eq('id', id).select().single()
     if (error) return setError('saveError')
     reload()
-    const undo = async () => {
-      const { error } = await supabase.from('activities').insert(data)
-      setToast(error ? { text: t.saveError, onUndo: undo } : null)
-      if (!error) reload()
-    }
-    setToast({ text: t.deleted, onUndo: undo })
+    offerUndo(t.deleted, async () => !(await supabase.from('activities').insert(data)).error)
+  }
+
+  async function removeWorkout(id: string) {
+    // Las series se borran solas (on delete cascade): se piden antes, completas, para poder deshacer.
+    const sets = await supabase.from('workout_sets').select().eq('workout_id', id)
+    const workout = sets.error ? sets : await supabase.from('workouts').delete().eq('id', id).select()
+    if (sets.error || workout.error) return setError('saveError')
+    const deleted: Deleted = [{ table: 'workouts', rows: workout.data }, { table: 'workout_sets', rows: sets.data }]
+    reload()
+    offerUndo(t.workoutDeleted, () => restore(deleted))
   }
 
   return (
@@ -131,7 +147,7 @@ export default function HistoryPage() {
         <section className="day">
           {day ? <h2>{text(day.date, { weekday: 'long', day: 'numeric' })}</h2> : <p className="muted">{t.pickDay}</p>}
           {day && day.workouts.length + day.activities.length === 0 && <p className="muted">{t.emptyDay}</p>}
-          {day?.workouts.map((w) => <WorkoutDetail key={w.id} workout={w} name={workoutName(w)} onError={setError} onDeleted={reload} />)}
+          {day?.workouts.map((w) => <WorkoutDetail key={w.id} workout={w} name={workoutName(w)} onRemove={() => removeWorkout(w.id)} />)}
           {day && day.activities.length > 0 && (
             <ul className="entries">
               {day.activities.map((a) => (
@@ -155,32 +171,32 @@ export default function HistoryPage() {
   )
 }
 
-type DetailProps = { workout: Workout; name: string; onError: (error: keyof Texts) => void; onDeleted: () => void }
+type DetailProps = { workout: Workout; name: string; onRemove: () => Promise<void> }
 
-function WorkoutDetail({ workout: w, name, onError, onDeleted }: DetailProps) {
+function WorkoutDetail({ workout: w, name, onRemove }: DetailProps) {
   const { t } = useI18n()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
+  const [replacing, setReplacing] = useState<Draft | null>(null) // la que reemplazaría a la sesión en curso
   const draft = workoutToDraft(w.id, w.date, w.workout_sets, w.routine_id)
   const names = new Map(w.workout_sets.map((s) => [s.exercise_id, s.exercises?.name]))
 
-  // Abre un borrador en la pantalla de carga, avisando si pisa otra sesión en curso sin guardar.
-  function openInWorkout(next: Draft) {
-    const current = loadDraft()
-    const unsaved = current && current.workout_id !== next.workout_id && current.exercises.length > 0
-    if (unsaved && !confirm(t.confirmReplaceDraft)) return
+  function open(next: Draft) {
     saveDraft(next)
     navigate('/sesion')
   }
 
+  // Si hay otra sesión en curso sin guardar, primero pregunta.
+  function openInWorkout(next: Draft) {
+    const current = loadDraft()
+    if (isStarted(current) && current?.workout_id !== next.workout_id) setReplacing(next)
+    else open(next)
+  }
+
   async function remove() {
-    if (!confirm(t.confirmDeleteWorkout)) return
     setBusy(true)
-    // Las series se borran solas (on delete cascade).
-    const { error } = await supabase.from('workouts').delete().eq('id', w.id)
+    await onRemove()
     setBusy(false)
-    if (error) return onError('saveError')
-    onDeleted()
   }
 
   return (
@@ -215,6 +231,15 @@ function WorkoutDetail({ workout: w, name, onError, onDeleted }: DetailProps) {
         <button type="button" className="secondary" disabled={busy} onClick={() => openInWorkout(draft)}>{t.edit}</button>
         <button type="button" className="danger" disabled={busy} onClick={remove}>{t.delete}</button>
       </div>
+      {replacing && (
+        <Panel title={t.workoutInProgress} onClose={() => setReplacing(null)}>
+          <div className="options">
+            <p>{t.replaceDraftHint}</p>
+            <Link to="/sesion" className="button wide">{t.resumeWorkout}</Link>
+            <button type="button" className="danger wide" onClick={() => open(replacing)}>{t.replaceDraft}</button>
+          </div>
+        </Panel>
+      )}
     </article>
   )
 }

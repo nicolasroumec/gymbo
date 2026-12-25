@@ -9,7 +9,7 @@ Rama: `feat/plan-settings`.
   Catálogo, formulario de ejercicio y grupos musculares. Borrar se deshace desde un aviso.
 - [x] **`feat: redesign settings and login`**
   Ajustes, tipos de actividad, exportar y login.
-- [ ] **`fix: undo workout deletion`**
+- [x] **`fix: undo workout deletion`**
   Historial sin ventanas del navegador: borrar una sesión se deshace, y reemplazar la que está en curso se pregunta en un panel.
 - [ ] **`fix: improve accessibility`**
   Lo que salga de la revisión con el skill `accessibility`.
