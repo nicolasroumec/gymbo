@@ -18,7 +18,7 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 9. Sistema visual | Terminado |
 | 10. Navegación e Inicio | Terminado |
 | 11. Sesión | Terminado (falta probarlo en el gym) |
-| 12. Historial y Progreso | Pendiente |
+| 12. Historial y Progreso | Terminado |
 | 13. Plan, Ajustes y cierre | Pendiente |
 
 ## Objetivo y alcance
@@ -284,9 +284,15 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - **Historial:** calendario mensual con sesiones y actividades, y el detalle del día con repetir, editar y borrar. Se puede ir a meses anteriores.
 - **Progreso** en tres secciones: Fuerza (por ejercicio, con récords y reps por peso), Volumen (series y kilos por semana, por grupo muscular, balance por bloque y sesiones por mes) y Cuerpo (peso, pasos y soga). No se pierde ninguna métrica actual.
 - Cada sección abre con una conclusión calculada en `lib/stats.ts`, con test. Sin datos suficientes no afirma nada.
+  - Fuerza: lo mejor de las primeras 3 sesiones del período contra lo mejor de las últimas 3. Menos del 2 % es mantenerse; con menos de 6 sesiones no hay conclusión.
+  - Peso corporal: igual, pero con promedios y un margen de 0,5 kg.
+  - Volumen: el grupo con más series en las últimas 4 semanas; si hay empate, ninguno.
+  - Pasos: promedio de los últimos 7 registros.
+- La dirección del historial lleva el día (`/historial/2026-01-08`) o el mes (`/historial/2026-01`): editar una sesión vuelve a su día. No hay pantalla de detalle aparte.
+- Borrar una sesión guardada pide confirmación; borrar una actividad se deshace desde un aviso.
 - Dos columnas en PC.
-- [ ] "¿Mejoré en press plano este año?" se lee en la primera línea de Fuerza.
-- [ ] Se ve la constancia de un mes entero sin deslizar, en 360 px.
+- [x] "¿Mejoré en press plano este año?" se lee en la primera línea de Fuerza.
+- [x] Se ve la constancia de un mes entero sin deslizar, en 360 px.
 
 ### 13. Plan, Ajustes y cierre
 - **Plan:** rutinas (nombre, color, orden, receta) y ejercicios con sus grupos, con el diseño nuevo.

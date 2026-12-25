@@ -10,6 +10,6 @@ Rama: `feat/history-progress`.
   Calendario con consulta por mes y detalle del día. Reemplaza la lista de 100 sesiones.
 - [x] **`feat: add progress insights`**
   Conclusiones en `lib/stats.ts`, con tests: subió, bajó, igual y sin datos.
-- [ ] **`feat: redesign progress`**
+- [x] **`feat: redesign progress`**
   Fuerza, Volumen y Cuerpo, con gráficos neutros y dos columnas en PC.
-- [ ] **`docs: close increment 12`**
+- [x] **`docs: close increment 12`**
