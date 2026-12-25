@@ -15,6 +15,11 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 6. Estadísticas | Terminado (falta probarlo con datos reales) |
 | 7. Progresión | Terminado (falta probarlo con datos reales) |
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
+| 9. Sistema visual | Terminado |
+| 10. Navegación y Hoy | Pendiente |
+| 11. Sesión | Pendiente |
+| 12. Historial y Progreso | Pendiente |
+| 13. Plan, Ajustes y cierre | Pendiente |
 
 ## Objetivo y alcance
 
@@ -70,7 +75,7 @@ Diez tablas. La unidad mínima es la **serie**: una fila por serie, así las est
 | --- | --- | --- |
 | `muscle_groups` | name, block, archived | Lista editable de grupos musculares. Nombre único por usuario. `block` = `push`, `pull`, `legs`, `core` u `other`, para el balance empuje / tirón / piernas. Con ejercicios no se borra (`on delete restrict`): se archiva |
 | `exercises` | name, muscle_group_id, equipment, weight_step, video_url, video_start_s, notes, archived | Catálogo. Nombre único por usuario. Se archiva en vez de borrar si tiene historial. `notes` = nota fija que se ve cada vez que se carga ("asiento en 4"). `weight_step` = salto de peso propio; vacío = el del equipo (5 kg máquina, 2,5 kg el resto) |
-| `routines` | name, position, active, notes | Una rutina del plan (EMPUJE, TORSO A). `position` = orden del ciclo |
+| `routines` | name, position, active, color, notes | Una rutina del plan (EMPUJE, TORSO A). `position` = orden del ciclo. `color` = uno de siete (`blue`, `yellow`, `green`, `orange`, `purple`, `cyan`, `pink`); se puede repetir |
 | `routine_exercises` | routine_id, exercise_id, position, target_sets, rep_min, rep_max, default_set_type, rest_s, superset_group | Receta de cada rutina. El rango de reps alimenta la progresión |
 | `workouts` | date, routine_id (opcional), notes | Una sesión real. Sin rutina = sesión libre |
 | `workout_sets` | workout_id, exercise_id, position, set_number, reps, seconds, weight_kg, set_type, tempo, superset_group, notes | Una fila por serie. `reps` o `seconds`, nunca ambos vacíos (check constraint). |
@@ -233,6 +238,62 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 - README de portfolio: capturas con datos inventados (`docs/capturas/`), decisiones técnicas (RLS, una fila por serie, lógica pura testeada).
 - [ ] Se usa como app del teléfono y hay un respaldo descargado.
 
+## Rediseño del frontend (incrementos 9 a 13)
+
+Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados). Define estructura y aspecto; las reglas de dominio siguen siendo las de este documento. Lo que describen los incrementos 0 a 8 sobre pantallas vale hasta que el incremento correspondiente lo reemplace. Se conservan `app/src/lib/`, el CSS plano y el stack: sin dependencias npm nuevas.
+
+**Estructura:** cuatro pestañas, **Hoy · Historial · Progreso · Plan**, abajo en el celular y al costado en PC. Ajustes se abre con un ícono en Hoy. La sesión ocupa toda la pantalla, sin pestañas.
+
+**Sistema visual:**
+
+- **Color = rutina.** Cada rutina tiene el suyo, elegido por el usuario entre siete: `blue`, `yellow`, `green`, `orange`, `purple`, `cyan`, `pink`. Cada uno tiene versión clara y oscura. No está atado a empuje, tirón y piernas, porque las rutinas cambian. Se puede repetir. Una rutina nueva toma el primero sin usar.
+- **Reservados:** gris para sesiones libres, rojo para errores y borrar. Botones y gráficos son neutros.
+- El color nunca va solo: siempre lo acompaña el nombre, en pantalla o en la etiqueta accesible.
+- **Tipografía:** Archivo variable (licencia OFL), servida por la app. Números condensados y con cifras alineadas; textos de 13 px como mínimo.
+- **Superficies:** tarjeta solo para lo activo; el resto son listas.
+- **Paneles:** `<dialog>` nativo para opciones y carga rápida. Borrar se deshace desde un aviso, sin `confirm()`.
+
+### 9. Sistema visual
+- Migración: `routines.color` (texto con check de los siete valores, obligatorio). Las rutinas existentes reciben colores distintos según su posición. Tipos regenerados; la exportación la incluye sin cambios.
+- Variables de color, tipografía e íconos SVG propios. La fuente entra en la caché de la PWA.
+- Componentes base: panel, aviso con deshacer, selector segmentado y disco de rutina.
+- [x] Las pantallas actuales siguen andando con la tipografía y los colores nuevos, en claro y oscuro.
+- [x] Cada rutina tiene un color guardado en la base.
+
+### 10. Navegación y Hoy
+- Pestañas nuevas y navegación lateral en PC. Hasta su incremento, Historial, Progreso y Plan muestran las pantallas actuales.
+- **Hoy:** la semana como una barra con discos (sesiones del color de su rutina, actividades más chicas), la rutina que toca con Empezar y los objetivos de cada ejercicio, otra rutina y sesión libre.
+- `lib/week.ts`: los siete días de la semana, de lunes a domingo, con lo hecho en cada uno. Test.
+- **Carga rápida** de actividad, peso y pasos en paneles, con fecha editable y los últimos registros para borrar. Reemplaza a Registrar.
+- [ ] Al abrir la app se ve qué toca y se empieza sin deslizar, en 360 px.
+- [ ] Todo lo que se cargaba en Registrar se carga desde Hoy.
+
+### 11. Sesión
+- Ruta propia a pantalla completa. Reemplaza la disposición de **Pantalla de carga**, no sus reglas (Anterior, tildar copia, récords, objetivo).
+- **Un ejercicio abierto por vez.** Al tildar la última serie se pliega y se abre el siguiente sin terminar; tocar otro lo abre. Los de una superserie se abren juntos.
+- En `⋯`: tempo, superserie, notación y quitar ejercicio. Tocando el número de serie: tipo, nota y quitar serie. El tempo elegido se ve debajo del nombre.
+- El descanso se guarda en el dispositivo: sigue al cambiar de pestaña o recargar.
+- Al salir queda una barra "Sesión en curso" con el descanso sobre las pestañas.
+- Terminar muestra un resumen (series hechas y récords) antes de guardar. El borrador se borra solo cuando Supabase confirma.
+- [ ] Se completa una sesión en el gym con una mano, sin perder el descanso al salir y volver.
+
+### 12. Historial y Progreso
+- **Historial:** calendario mensual con sesiones y actividades, y el detalle del día con repetir, editar y borrar. Se puede ir a meses anteriores.
+- **Progreso** en tres secciones: Fuerza (por ejercicio, con récords y reps por peso), Volumen (series y kilos por semana, por grupo muscular, balance por bloque y sesiones por mes) y Cuerpo (peso, pasos y soga). No se pierde ninguna métrica actual.
+- Cada sección abre con una conclusión calculada en `lib/stats.ts`, con test. Sin datos suficientes no afirma nada.
+- Dos columnas en PC.
+- [ ] "¿Mejoré en press plano este año?" se lee en la primera línea de Fuerza.
+- [ ] Se ve la constancia de un mes entero sin deslizar, en 360 px.
+
+### 13. Plan, Ajustes y cierre
+- **Plan:** rutinas (nombre, color, orden, receta) y ejercicios con sus grupos, con el diseño nuevo.
+- Archivar es la acción principal de una rutina; Borrar solo aparece si no tiene sesiones, porque borrarla deja sus sesiones sin nombre ni color.
+- **Ajustes:** tema, idioma, tipos de actividad, exportar y cerrar sesión. Login rediseñado.
+- Revisión de accesibilidad: teclado, contraste, lector de pantalla y movimiento reducido.
+- Ícono de la app, colores del manifest y capturas del README, y borrar el CSS y los textos sin uso.
+- [ ] Ninguna pantalla conserva el diseño anterior.
+- [ ] Las capturas del README muestran la app nueva, con datos inventados.
+
 ## Estadísticas y progresión
 
 Todas las métricas salen de `workout_sets`, sin series de calentamiento (`warmup`). Se guardan series crudas, nunca resultados calculados.
@@ -277,4 +338,6 @@ Detalles:
 - [x] Soga: por rondas (cantidad, segundos de salto y de descanso). Variantes en notas.
 - [x] Unidades: solo kg.
 - [x] Distribución: app personal; otros la usan haciendo fork con su propio Supabase y Vercel. Licencia MIT.
+- [x] Color: por rutina y a elección del usuario, no por bloque muscular.
+- [x] Sesión: un ejercicio abierto por vez; tempo y superserie en el menú `⋯`, porque casi no se cambian entrenando.
 - [x] Nombre: **Gymbo** (repo `gymbo`; dominio: el que dé Vercel, `gymbo.vercel.app` si está libre).

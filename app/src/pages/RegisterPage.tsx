@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
+import Toast, { type ToastData } from '../components/Toast'
 import { filledFields, readActivity, ropeTimes, type ActivityField } from '../lib/activities'
 import { parseDecimal, parseWholeNumber } from '../lib/numbers'
 import { formatDate } from '../lib/history'
@@ -22,6 +23,7 @@ export default function RegisterPage() {
   const [weights, setWeights] = useState<Tables<'body_weights'>[]>([])
   const [steps, setSteps] = useState<Tables<'daily_steps'>[]>([])
   const [message, setMessage] = useState<keyof Texts | null>(null)
+  const [toast, setToast] = useState<ToastData | null>(null)
   const [saving, setSaving] = useState(false)
   // La fecha vale para todo lo que se registra en la pantalla.
   const [date, setDate] = useState(today)
@@ -101,10 +103,20 @@ export default function RegisterPage() {
   }
 
   async function remove(table: 'activities' | 'body_weights' | 'daily_steps', id: string) {
-    if (!confirm(t.confirmDeleteEntry)) return
-    const { error } = await supabase.from(table).delete().eq('id', id)
+    // La base devuelve la fila borrada: Deshacer la vuelve a insertar igual, con su mismo id.
+    const { data, error } = await supabase.from(table).delete().eq('id', id).select().single()
     if (error) return setMessage('saveError')
+    setMessage(null)
     loadRecent()
+    const undo = async () => {
+      // never: la fila sale de esa misma tabla, pero TypeScript no puede relacionar una con otra.
+      const { error } = await supabase.from(table).insert(data as never)
+      setMessage(error ? 'saveError' : null)
+      // Si falló, el aviso vuelve a empezar para poder reintentar.
+      setToast(error ? { text: t.deleted, onUndo: undo } : null)
+      if (!error) loadRecent()
+    }
+    setToast({ text: t.deleted, onUndo: undo })
   }
 
   // Una fila de "últimos registros": texto a la izquierda, Borrar a la derecha.
@@ -189,6 +201,7 @@ export default function RegisterPage() {
       <ul className="entries">
         {steps.map((s) => entry(s.id, s.steps.toLocaleString(lang), formatDate(s.date, lang), () => remove('daily_steps', s.id)))}
       </ul>
+      <Toast toast={toast} onDone={() => setToast(null)} />
     </>
   )
 }

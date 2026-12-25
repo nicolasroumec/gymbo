@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { moveItem, positionChanges, recipeToItems, toRecipeRows, type RecipeItem } from './routines'
+import { moveItem, nextColor, positionChanges, recipeToItems, ROUTINE_COLORS, toRecipeRows, type RecipeItem } from './routines'
+
+describe('nextColor', () => {
+  it('elige el primer color sin usar', () => {
+    expect(nextColor([])).toBe('blue')
+    expect(nextColor(['blue', 'green'])).toBe('yellow')
+  })
+
+  it('con todos usados vuelve a empezar', () => {
+    expect(nextColor(ROUTINE_COLORS)).toBe('blue')
+    expect(nextColor([...ROUTINE_COLORS, 'blue'])).toBe('yellow')
+  })
+})
 
 describe('moveItem', () => {
   it('sube y baja un elemento', () => {

@@ -11,7 +11,7 @@ export default defineConfig({
       // no recarga la página, así no corta el temporizador en medio de una sesión.
       registerType: 'autoUpdate',
       injectRegister: 'script-defer',
-      // Se cachea solo la app (JS, CSS, HTML, íconos). Las respuestas de Supabase no: son datos personales.
+      // Se cachea solo la app (JS, CSS, HTML, íconos, fuente). Las respuestas de Supabase no: son datos personales.
       manifest: {
         id: '/',
         name: 'Gymbo',
@@ -27,7 +27,7 @@ export default defineConfig({
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
     }),
   ],
 })
