@@ -16,7 +16,7 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 7. Progresión | Terminado (falta probarlo con datos reales) |
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
 | 9. Sistema visual | Terminado |
-| 10. Navegación y Hoy | Pendiente |
+| 10. Navegación e Inicio | Pendiente |
 | 11. Sesión | Pendiente |
 | 12. Historial y Progreso | Pendiente |
 | 13. Plan, Ajustes y cierre | Pendiente |
@@ -242,7 +242,7 @@ Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`
 
 Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados). Define estructura y aspecto; las reglas de dominio siguen siendo las de este documento. Lo que describen los incrementos 0 a 8 sobre pantallas vale hasta que el incremento correspondiente lo reemplace. Se conservan `app/src/lib/`, el CSS plano y el stack: sin dependencias npm nuevas.
 
-**Estructura:** cuatro pestañas, **Hoy · Historial · Progreso · Plan**, abajo en el celular y al costado en PC. Ajustes se abre con un ícono en Hoy. La sesión ocupa toda la pantalla, sin pestañas.
+**Estructura:** cuatro pestañas, **Inicio · Historial · Progreso · Plan**, abajo en el celular y al costado en PC. Ajustes se abre con un ícono en Inicio. La sesión ocupa toda la pantalla, sin pestañas.
 
 **Sistema visual:**
 
@@ -260,13 +260,13 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - [x] Las pantallas actuales siguen andando con la tipografía y los colores nuevos, en claro y oscuro.
 - [x] Cada rutina tiene un color guardado en la base.
 
-### 10. Navegación y Hoy
+### 10. Navegación e Inicio
 - Pestañas nuevas y navegación lateral en PC. Hasta su incremento, Historial, Progreso y Plan muestran las pantallas actuales.
-- **Hoy:** la semana como una barra con discos (sesiones del color de su rutina, actividades más chicas), la rutina que toca con Empezar y los objetivos de cada ejercicio, otra rutina y sesión libre.
+- **Inicio** (en inglés, "Home"): la semana como una barra con discos (sesiones del color de su rutina, actividades más chicas), la rutina que toca con Empezar y los objetivos de cada ejercicio, otra rutina y sesión libre.
 - `lib/week.ts`: los siete días de la semana, de lunes a domingo, con lo hecho en cada uno. Test.
 - **Carga rápida** de actividad, peso y pasos en paneles, con fecha editable y los últimos registros para borrar. Reemplaza a Registrar.
 - [ ] Al abrir la app se ve qué toca y se empieza sin deslizar, en 360 px.
-- [ ] Todo lo que se cargaba en Registrar se carga desde Hoy.
+- [ ] Todo lo que se cargaba en Registrar se carga desde Inicio.
 
 ### 11. Sesión
 - Ruta propia a pantalla completa. Reemplaza la disposición de **Pantalla de carga**, no sus reglas (Anterior, tildar copia, récords, objetivo).
