@@ -12,6 +12,6 @@ Rama: `feat/session`.
   Pantalla completa, un ejercicio abierto y grilla nueva.
 - [x] **`feat: move exercise and set options to panels`**
   `⋯` del ejercicio, y tipo y nota desde el número de serie.
-- [ ] **`feat: add session bar and finish summary`**
+- [x] **`feat: add session bar and finish summary`**
   Barra "Sesión en curso" y resumen antes de guardar.
-- [ ] **`docs: close increment 11`**
+- [x] **`docs: close increment 11`**
