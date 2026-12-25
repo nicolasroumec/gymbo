@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import LoginPage from './pages/LoginPage'
+import HomePage from './pages/HomePage'
 import WorkoutPage from './pages/WorkoutPage'
 import RegisterPage from './pages/RegisterPage'
 import HistoryPage from './pages/HistoryPage'
@@ -36,7 +37,8 @@ export default function App() {
       <Routes>
         <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
         <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
-          <Route index element={<WorkoutPage />} />
+          <Route index element={<HomePage />} />
+          <Route path="sesion" element={<WorkoutPage />} />
           <Route path="registrar" element={<RegisterPage />} />
           <Route path="historial" element={<HistoryPage />} />
           <Route path="historial/:id" element={<WorkoutDetailPage />} />

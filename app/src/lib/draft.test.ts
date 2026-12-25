@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  draftFromRecipe, draftToRows, groupSupersets, repeatDraft, repTarget, workoutToDraft, nextSetType, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
+  draftFromRecipe, draftToRows, groupSupersets, isStarted, newDraft, repeatDraft, repTarget, workoutToDraft, nextSetType, parseDraft, setsFromNotation, setsToNotation, toggleDone, type Draft, type DraftExercise, type DraftSet,
 } from './draft'
 import { format, parse } from './sets'
 import type { PastSet } from './previous'
@@ -216,5 +216,14 @@ describe('rutina de la sesión', () => {
     const saved = workoutToDraft('w9', '2026-01-08', [], 'empuje')
     expect(saved.routine_id).toBe('empuje')
     expect(repeatDraft(saved, 'nuevo', '2026-01-09').routine_id).toBe('empuje')
+  })
+})
+
+describe('isStarted', () => {
+  it('cuenta si tiene ejercicios o si es una edición; un borrador vacío no', () => {
+    expect(isStarted(null)).toBe(false)
+    expect(isStarted(newDraft())).toBe(false)
+    expect(isStarted({ ...newDraft(), exercises: [{ exercise_id: 'press', sets: [] }] })).toBe(true)
+    expect(isStarted({ ...newDraft(), editing: true })).toBe(true)
   })
 })

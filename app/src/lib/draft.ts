@@ -28,6 +28,15 @@ export type DraftExercise = {
 // routine_id = rutina de la que salió (null = sesión libre).
 export type Draft = { workout_id: string; date: string; exercises: DraftExercise[]; editing?: boolean; routine_id?: string | null }
 
+export const newDraft = (): Draft => ({
+  workout_id: crypto.randomUUID(),
+  date: new Date().toLocaleDateString('sv'),
+  exercises: [],
+})
+
+// Hay una sesión empezada que no hay que pisar. Un borrador vacío no cuenta: queda al abrir una sesión libre y salir.
+export const isStarted = (d: Draft | null): boolean => d !== null && (d.exercises.length > 0 || Boolean(d.editing))
+
 export const emptySet = (set_type: SetType = 'normal'): DraftSet => ({ kg: '', reps: '', done: false, set_type })
 
 // Tocar el número de serie pasa al tipo siguiente: normal → C → D → F → RP → normal.

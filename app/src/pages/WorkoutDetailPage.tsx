@@ -36,7 +36,7 @@ export default function WorkoutDetailPage() {
     const unsaved = current && current.workout_id !== next.workout_id && current.exercises.length > 0
     if (unsaved && !confirm(t.confirmReplaceDraft)) return
     saveDraft(next)
-    navigate('/')
+    navigate('/sesion')
   }
 
   async function remove() {

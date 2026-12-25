@@ -1,16 +1,15 @@
 import { Fragment, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import Icon from '../components/Icon'
 import { useI18n, type Texts } from '../lib/i18n'
 import { filterExercises } from '../lib/exercises'
 import {
-  draftFromRecipe, draftToRows, emptySet, groupSupersets, loadDraft, nextSetType, readSet, repTarget, saveDraft, setsFromNotation,
+  draftToRows, emptySet, groupSupersets, loadDraft, newDraft, nextSetType, readSet, repTarget, saveDraft, setsFromNotation,
   setsToNotation, setText, TEMPOS, toggleDone,
   type Draft, type DraftExercise, type DraftSet, type SetType, type Tempo,
 } from '../lib/draft'
+import { fetchPast } from '../lib/pastSets'
 import { previousSets, type PastSet } from '../lib/previous'
-import { nextRoutine } from '../lib/cycle'
 import { acceptTargets, progressionTargets, weightStep } from '../lib/progression'
 import { sessionRecords, type RecordSet } from '../lib/records'
 import { format, parse } from '../lib/sets'
@@ -19,29 +18,6 @@ import type { Tables } from '../lib/database.types'
 
 // Descanso cuando la receta no dice nada (o es una sesión libre).
 const REST_S = 90
-
-const newDraft = (): Draft => ({
-  workout_id: crypto.randomUUID(),
-  date: new Date().toLocaleDateString('sv'),
-  exercises: [],
-})
-
-// Series pasadas de un ejercicio, aplanadas con los datos de su sesión. null = error de red.
-// ponytail: últimas 20 sesiones, alcanza para "Anterior"; los récords van a necesitar el historial completo.
-async function fetchPast(exerciseId: string, workoutId: string): Promise<PastSet[] | null> {
-  const { data, error } = await supabase
-    .from('workouts')
-    .select('id, date, created_at, routine_id, workout_sets!inner(exercise_id, set_number, reps, seconds, weight_kg, set_type)')
-    .eq('workout_sets.exercise_id', exerciseId)
-    .neq('id', workoutId)
-    .order('date', { ascending: false })
-    .order('created_at', { ascending: false })
-    .limit(20)
-  if (error) return null
-  return data.flatMap((w) =>
-    w.workout_sets.map((s) => ({ ...s, workout_id: w.id, date: w.date, workout_created_at: w.created_at, routine_id: w.routine_id })),
-  )
-}
 
 type RecordRow = RecordSet & { exercise_id: string }
 
@@ -72,6 +48,7 @@ async function fetchHistory(exerciseId: string, workoutId: string) {
 
 export default function WorkoutPage() {
   const { t } = useI18n()
+  const navigate = useNavigate()
   const [draft, setDraft] = useState<Draft>(() => loadDraft() ?? newDraft())
   const [catalog, setCatalog] = useState<Tables<'exercises'>[]>([])
   const [past, setPast] = useState<PastSet[]>([])
@@ -81,10 +58,7 @@ export default function WorkoutPage() {
   const [query, setQuery] = useState('')
   const [message, setMessage] = useState<keyof Texts | null>(null)
   const [saving, setSaving] = useState(false)
-  // Ciclo: rutinas y la rutina de la última sesión que tuvo una. chosen = la elegida a mano en "Hoy toca".
-  const [routines, setRoutines] = useState<Pick<Tables<'routines'>, 'id' | 'name' | 'position' | 'active'>[]>([])
-  const [lastRoutineId, setLastRoutineId] = useState<string | null>(null)
-  const [chosen, setChosen] = useState('')
+  const [routineName, setRoutineName] = useState<string | null>(null)
 
   // Cada cambio queda en localStorage: si se corta la señal o se cierra la pestaña, no se pierde nada.
   useEffect(() => saveDraft(draft), [draft])
@@ -92,15 +66,10 @@ export default function WorkoutPage() {
   // Solo al abrir: después cada ejercicio trae su historial al agregarlo.
   useEffect(() => {
     supabase.from('exercises').select().then(({ data, error }) => (error ? setMessage('loadError') : setCatalog(data)))
-    Promise.all([
-      supabase.from('routines').select('id, name, position, active').order('position'),
-      supabase.from('workouts').select('routine_id').not('routine_id', 'is', null)
-        .order('date', { ascending: false }).order('created_at', { ascending: false }).limit(1).maybeSingle(),
-    ]).then(([r, w]) => {
-      if (r.error || w.error) return setMessage('loadError')
-      setRoutines(r.data)
-      setLastRoutineId(w.data?.routine_id ?? null)
-    })
+    if (draft.routine_id) {
+      supabase.from('routines').select('name').eq('id', draft.routine_id).maybeSingle()
+        .then(({ data, error }) => (error ? setMessage('loadError') : setRoutineName(data?.name ?? null)))
+    }
     Promise.all(draft.exercises.map((e) => fetchHistory(e.exercise_id, draft.workout_id))).then((results) => {
       if (results.includes(null)) setMessage('loadError')
       setPast(results.flatMap((r) => r?.past ?? []))
@@ -130,22 +99,7 @@ export default function WorkoutPage() {
 
   // "Anterior" prioriza la última vez de la misma rutina.
   const previous = previousSets(past, draft.routine_id ?? null)
-  const today = nextRoutine(routines, lastRoutineId)
-  const routineName = routines.find((r) => r.id === draft.routine_id)?.name
-  const selectedRoutine = chosen || today?.id || ''
 
-  // Arma la sesión desde la receta y trae "Anterior" y récords de cada ejercicio.
-  async function startRoutine(routineId: string) {
-    const { data, error } = await supabase.from('routine_exercises').select().eq('routine_id', routineId)
-    if (error) return setMessage('loadError')
-    const next = draftFromRecipe(newDraft(), routineId, data)
-    if (next.exercises.length === 0) return setMessage('emptyRoutine')
-    const histories = await Promise.all(next.exercises.map((e) => fetchHistory(e.exercise_id, next.workout_id)))
-    setMessage(histories.includes(null) ? 'loadError' : null)
-    setPast(histories.flatMap((h) => h?.past ?? []))
-    setRecords(histories.flatMap((h) => h?.records ?? []))
-    setDraft(next)
-  }
   const added = new Set(draft.exercises.map((e) => e.exercise_id))
   const matches = filterExercises(catalog.filter((c) => !added.has(c.id)), query, null, false)
 
@@ -182,12 +136,14 @@ export default function WorkoutPage() {
   }
 
   function discard() {
-    if (!confirm(t.confirmDiscard)) return
-    setDraft(newDraft())
-    setPast([])
-    setRecords([])
-    setRestEnd(null)
-    setMessage(null)
+    if (confirm(t.confirmDiscard)) leave(false)
+  }
+
+  // Limpia el borrador y sale: a Inicio, o al detalle si se estaba corrigiendo una sesión guardada.
+  // Se guarda directo y no con setDraft: al cambiar de pantalla, el efecto que persiste el borrador no llega a correr.
+  function leave(saved: boolean) {
+    saveDraft(newDraft())
+    navigate(draft.editing ? `/historial/${draft.workout_id}` : '/', { replace: true, state: { saved } })
   }
 
   async function save() {
@@ -202,41 +158,14 @@ export default function WorkoutPage() {
     const inserted = cleared.error ? cleared : await supabase.from('workout_sets').insert(result.rows)
     setSaving(false)
     if (inserted.error) return setMessage('saveError')
-    // Recién con el OK de Supabase se reemplaza el borrador. El ciclo avanza si la sesión tenía rutina.
-    if (draft.routine_id) setLastRoutineId(draft.routine_id)
-    setChosen('')
-    setDraft(newDraft())
-    setPast([])
-    setRecords([])
-    setRestEnd(null)
-    setMessage('workoutSaved')
+    // Recién con el OK de Supabase se descarta el borrador.
+    leave(true)
   }
 
   return (
     <>
-      <div className="page-head">
-        <h1>{draft.editing ? t.editWorkout : t.workout}{routineName && ` · ${routineName}`}</h1>
-        <Link to="/ajustes" className="icon-button" aria-label={t.settings}><Icon name="settings" /></Link>
-      </div>
-      {/* Provisorio: hasta que Inicio tenga los paneles de carga rápida */}
-      <nav className="menu" aria-label={t.register}><Link to="/registrar">{t.register}</Link></nav>
-      {message &&
-        (message === 'workoutSaved' ? (
-          <p role="status" className="success">{t.workoutSaved}</p>
-        ) : (
-          <p role="alert" className="error">{t[message]}</p>
-        ))}
-
-      {draft.exercises.length === 0 && !draft.editing && routines.some((r) => r.active) && (
-        <section className="card today">
-          <h2>{t.todayRoutine}</h2>
-          <select aria-label={t.todayRoutine} value={selectedRoutine} onChange={(e) => setChosen(e.target.value)}>
-            {routines.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
-          <button onClick={() => startRoutine(selectedRoutine)}>{t.start}</button>
-          <p className="muted">{t.freeWorkoutHint}</p>
-        </section>
-      )}
+      <h1>{draft.editing ? t.editWorkout : t.workout}{routineName && ` · ${routineName}`}</h1>
+      {message && <p role="alert" className="error">{t[message]}</p>}
 
       <label className="field">
         {t.date}

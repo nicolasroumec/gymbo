@@ -649,14 +649,131 @@ a.button.secondary {
 }
 
 /* "Hoy toca": tarjeta con la rutina del día y Empezar */
-.card.today {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* Inicio: la semana como una barra con discos */
+.date::first-letter {
+  text-transform: uppercase;
 }
 
-.card.today p {
+.week {
+  margin-bottom: 24px;
+}
+
+.bar,
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.bar {
+  position: relative;
+  align-items: center;
+  height: 112px;
+  margin-bottom: 4px;
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 5px) -16px auto;
+  height: 10px;
+  background: var(--border);
+}
+
+.bar i {
+  position: relative;
+  justify-self: center;
+}
+
+.bar .workout,
+.bar .now {
+  width: 26px;
+  height: 104px;
+  background: var(--disc);
+  border-radius: 6px;
+}
+
+.bar .now {
+  background: var(--bg);
+  border: 2px dashed var(--disc);
+}
+
+.bar .activity {
+  width: 16px;
+  height: 58px;
+  background: var(--text);
+  border-radius: 5px;
+}
+
+.days {
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+
+.days b {
+  display: block;
+  font-size: 15px;
+  color: var(--text);
+}
+
+.days span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.next h2 {
   margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.next .big {
+  margin: 4px 0 12px;
+  font-size: 52px;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.next .primary,
+.next .button {
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.goals {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+}
+
+.goals li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.num {
+  flex: none;
+  font-weight: 600;
+  font-stretch: 75%;
+  font-variant-numeric: tabular-nums;
+}
+
+.list button.with-disc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 /* Gráficos SVG. ponytail: el texto escala con el ancho, por eso el tope; medir con ResizeObserver si hace falta más grande */
