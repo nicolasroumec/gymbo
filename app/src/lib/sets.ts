@@ -29,7 +29,8 @@ export function parse(input: string): NotationSet[] | null {
 }
 
 // Forma canónica: series seguidas con el mismo peso van juntas ("8-6-4 x 20"), decimales con coma.
-export function format(sets: NotationSet[]): string {
+// separator va entre grupos de distinto peso: con '\n', uno por línea.
+export function format(sets: NotationSet[], separator = ' '): string {
   const groups: string[] = []
   let i = 0
   while (i < sets.length) {
@@ -40,5 +41,5 @@ export function format(sets: NotationSet[]): string {
     }
     groups.push(items.join('-') + (weight == null ? '' : ` x ${String(weight).replace('.', ',')}`))
   }
-  return groups.join(' ')
+  return groups.join(separator)
 }

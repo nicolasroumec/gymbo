@@ -45,6 +45,7 @@ describe('format', () => {
 
   it('junta series seguidas con el mismo peso y separa las que no', () => {
     expect(format([r(8, 20), r(8, 20), r(6, 25), r(4, 20)])).toBe('8-8 x 20 6 x 25 4 x 20')
+    expect(format([r(8, 20), r(6, 25)], '\n')).toBe('8 x 20\n6 x 25')
     expect(format([])).toBe('')
   })
 })

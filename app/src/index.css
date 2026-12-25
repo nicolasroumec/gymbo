@@ -1145,6 +1145,157 @@ a.button.secondary {
   gap: 12px;
 }
 
+/* Historial: calendario del mes y detalle del día */
+.cols .page-head {
+  align-items: baseline;
+}
+
+.cols .page-head h1 {
+  margin-bottom: 4px;
+}
+
+.cols .page-head p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.month h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.month h2::first-letter,
+.day h2::first-letter {
+  text-transform: uppercase;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  text-align: center;
+}
+
+.calendar > span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.calendar button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  min-height: 46px;
+  margin: 0;
+  padding: 3px 0;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+  border: 1px solid transparent;
+}
+
+.calendar .today {
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calendar button[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--text);
+}
+
+.calendar button:disabled {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.marks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+}
+
+.marks .disc,
+.legend .disc {
+  width: 16px;
+  height: 16px;
+  border-width: 5px;
+}
+
+/* Actividad: una barra, para distinguirla del disco sin depender del color */
+.marks i,
+.legend i {
+  width: 7px;
+  height: 16px;
+  background: var(--text);
+  border-radius: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 4px;
+  font-size: 14px;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.day h2 {
+  margin: 16px 0 8px;
+  font-size: 18px;
+}
+
+.day .big {
+  margin: 8px 0 0;
+  font-size: 36px;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.day .goals {
+  margin: 8px 0;
+}
+
+.day .goals .num {
+  text-align: right;
+  white-space: pre-line; /* un grupo de series por línea */
+}
+
+.day article {
+  margin-bottom: 24px;
+}
+
+/* Dos columnas en PC */
+@media (min-width: 900px) {
+  main:has(.cols) {
+    max-width: 940px;
+  }
+
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+    align-items: start;
+  }
+}
+
 /* Gráficos SVG. ponytail: el texto escala con el ancho, por eso el tope; medir con ResizeObserver si hace falta más grande */
 .chart {
   max-width: 480px;
@@ -1278,14 +1429,6 @@ a.icon-button {
   height: 22px;
   border: 8px solid var(--disc);
   border-radius: 50%;
-}
-
-.list.with-disc a {
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  padding: 10px 0;
 }
 
 .name-color {
