@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { metricPoints, monthlyFrequency, periodStart, sessionStats, weeklyByGroup, weekStart, type GroupSet, type StatSet } from './stats'
+import {
+  metricPoints,
+  monthlyFrequency,
+  periodStart,
+  sessionStats,
+  weeklyByGroup,
+  weekStart,
+  type GroupSet,
+  type StatSet,
+  averageSteps,
+  bodyWeightTrend,
+  strengthTrend,
+  topGroup,
+} from './stats'
 
 // Datos inventados.
 const set = (day: number, weight_kg: number | null, reps: number | null, extra: Partial<StatSet> = {}): StatSet => ({
@@ -128,5 +141,59 @@ describe('metricPoints', () => {
 
   it('recorta desde la fecha, incluyéndola', () => {
     expect(metricPoints(stats, 'reps', '2026-01-02').map((p) => p.value)).toEqual([10, 12])
+  })
+})
+
+// Datos inventados: un punto por mes desde enero.
+const monthly = (...values: number[]) => values.map((value, i) => ({ date: `2026-0${i + 1}-01`, value }))
+
+describe('strengthTrend', () => {
+  it('compara lo mejor de las primeras 3 sesiones con lo mejor de las últimas 3', () => {
+    expect(strengthTrend(monthly(50, 48, 49, 52, 55, 40))).toEqual({ kind: 'up', change: 5, since: '2026-01-01' })
+    expect(strengthTrend(monthly(55, 50, 50, 50, 50, 50))).toEqual({ kind: 'down', change: 5, since: '2026-01-01' })
+  })
+
+  it('menos del 2 % es mantenerse', () => {
+    expect(strengthTrend(monthly(100, 100, 100, 101.9, 100, 100))?.kind).toBe('same')
+    expect(strengthTrend(monthly(100, 100, 100, 102, 100, 100))?.kind).toBe('up')
+    expect(strengthTrend(monthly(10, 10, 10, 10, 11, 10))?.kind).toBe('up') // una rep más
+  })
+
+  it('con menos de 6 sesiones no afirma nada', () => {
+    expect(strengthTrend(monthly(50, 60, 70, 80, 90))).toBeNull()
+    expect(strengthTrend([])).toBeNull()
+  })
+})
+
+describe('bodyWeightTrend', () => {
+  it('compara promedios, y menos de 0,5 kg es igual', () => {
+    expect(bodyWeightTrend(monthly(70, 71, 72, 69, 70, 68))).toEqual({ kind: 'down', change: 2, since: '2026-01-01' })
+    expect(bodyWeightTrend(monthly(70, 70, 70, 70.4, 70.4, 70.4))?.kind).toBe('same')
+    expect(bodyWeightTrend(monthly(70.1, 70.1, 70.1, 70.6, 70.6, 70.6))?.kind).toBe('up')
+  })
+})
+
+describe('topGroup', () => {
+  const week = (sets: Record<string, number>) => ({
+    week: '2026-01-05',
+    groups: new Map(Object.entries(sets).map(([id, n]) => [id, { sets: n, volume: 0 }])),
+  })
+
+  it('suma las últimas 4 semanas e ignora los bloques', () => {
+    const weeks = [week({ back: 50 }), week({ chest: 5, push: 9 }), week({ back: 6 }), week({ chest: 4 }), week({})]
+    expect(topGroup(weeks, ['back', 'chest'])).toBe('chest')
+  })
+
+  it('con empate o sin series no nombra ninguno', () => {
+    expect(topGroup([week({ back: 5, chest: 5 })], ['back', 'chest'])).toBeNull()
+    expect(topGroup([week({})], ['back', 'chest'])).toBeNull()
+    expect(topGroup([], [])).toBeNull()
+  })
+})
+
+describe('averageSteps', () => {
+  it('promedia los últimos 7 registros', () => {
+    expect(averageSteps(monthly(99999, 8000, 8000, 8000, 8000, 8000, 8000, 8001))).toBe(8000)
+    expect(averageSteps(monthly(8000, 8000))).toBeNull()
   })
 })

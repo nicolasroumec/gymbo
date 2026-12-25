@@ -8,7 +8,7 @@ Rama: `feat/history-progress`.
   `lib/week.ts` y test: días del mes en semanas de lunes a domingo.
 - [x] **`feat: redesign history`**
   Calendario con consulta por mes y detalle del día. Reemplaza la lista de 100 sesiones.
-- [ ] **`feat: add progress insights`**
+- [x] **`feat: add progress insights`**
   Conclusiones en `lib/stats.ts`, con tests: subió, bajó, igual y sin datos.
 - [ ] **`feat: redesign progress`**
   Fuerza, Volumen y Cuerpo, con gráficos neutros y dos columnas en PC.
