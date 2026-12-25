@@ -35,7 +35,7 @@ Repo público y pieza de portfolio: quien quiera usarla hace fork y levanta su p
 - **Cuerpo:** peso corporal y pasos diarios.
 - **Planes:** catálogo de ejercicios, rutinas planificadas y sugerencias de progresión.
 
-**Idioma y tema:** la UI está en español (rioplatense) e inglés, y en modo claro y oscuro. Por defecto toma el idioma y el tema del sistema; los dos se cambian a mano en Más y la elección se recuerda en el dispositivo. El código, las tablas, las columnas y los valores guardados en la base van en inglés: la traducción vive solo en la UI.
+**Idioma y tema:** la UI está en español (rioplatense) e inglés, y en modo claro y oscuro. Por defecto toma el idioma y el tema del sistema; los dos se cambian a mano en Ajustes y la elección se recuerda en el dispositivo. El código, las tablas, las columnas y los valores guardados en la base van en inglés: la traducción vive solo en la UI.
 
 **Fuera de alcance (por ahora):** varios usuarios o instancia pública con registro, idiomas además de español e inglés, uso sin conexión con sincronización posterior, integración con relojes o Google Fit, publicación en tiendas de apps.
 
@@ -138,9 +138,9 @@ Cada incremento termina publicado y usable desde el celular. Se trabaja uno a la
 
 **Commits:** cada incremento tiene su plan de commits en `docs/incrementos/N-*.md`, en una rama propia que se mergea a `main` al cerrar. Cada commit deja `npm run check` en verde y la app funcionando. El orden va de lógica pura con tests a pantallas, y termina con `docs: close increment N`.
 
-**Versiones:** `app/package.json` tiene la versión (se ve en Más) y cada una publicada en `main` lleva su tag `vX.Y.Z` y su entrada en `CHANGELOG.md` (en inglés, igual que el mensaje del tag). Suma el último número un arreglo, el del medio una función nueva y el primero un cambio que obliga a tocar algo a mano en una copia existente (una migración, una variable); mientras sea 0.x, esos cambios suben el del medio. Se sube con `npm version patch|minor|major --no-git-tag-version` desde `app/`.
+**Versiones:** `app/package.json` tiene la versión (se ve en Ajustes) y cada una publicada en `main` lleva su tag `vX.Y.Z` y su entrada en `CHANGELOG.md` (en inglés, igual que el mensaje del tag). Suma el último número un arreglo, el del medio una función nueva y el primero un cambio que obliga a tocar algo a mano en una copia existente (una migración, una variable); mientras sea 0.x, esos cambios suben el del medio. Se sube con `npm version patch|minor|major --no-git-tag-version` desde `app/`.
 
-Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación inferior fija: **Entrenar · Registrar · Historial · Estadísticas · Más** (Más = ejercicios, actividades, rutinas, exportar, salir).
+Pantallas en `app/src/pages/`, lógica pura en `app/src/lib/` con su `*.test.ts`. Navegación: ver **Rediseño del frontend**.
 
 ### 0. Base
 - Proyecto Vite + React + TS en `app/`, repo en GitHub (`nicolasroumec/gymbo`), deploy automático en Vercel.

@@ -1,13 +1,14 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { useI18n, type Texts } from '../lib/i18n'
+import { useI18n } from '../lib/i18n'
+import Icon from './Icon'
 
-const tabs: { to: string; label: keyof Texts }[] = [
-  { to: '/', label: 'train' },
-  { to: '/registrar', label: 'register' },
-  { to: '/historial', label: 'history' },
-  { to: '/estadisticas', label: 'stats' },
-  { to: '/mas', label: 'more' },
-]
+// name es a la vez el ícono y la clave del texto.
+const tabs = [
+  { to: '/', name: 'home' },
+  { to: '/historial', name: 'history' },
+  { to: '/progreso', name: 'progress' },
+  { to: '/plan', name: 'plan' },
+] as const
 
 export default function Layout() {
   const { t } = useI18n()
@@ -16,11 +17,13 @@ export default function Layout() {
       <main>
         <Outlet />
       </main>
-      <nav className="tabs">
+      <nav className="tabs" aria-label={t.sections}>
+        <span className="brand">Gymbo</span>
         {tabs.map((tab) => (
-          // end solo en "/": si no, Entrenar quedaría activa en todas las rutas; Más sigue activa en /mas/grupos
+          // end solo en "/": si no, Inicio quedaría activa en todas las rutas; Plan sigue activa en /plan/grupos
           <NavLink key={tab.to} to={tab.to} end={tab.to === '/'}>
-            {t[tab.label]}
+            <Icon name={tab.name} />
+            {t[tab.name]}
           </NavLink>
         ))}
       </nav>

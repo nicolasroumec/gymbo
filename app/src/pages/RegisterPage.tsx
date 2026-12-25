@@ -148,7 +148,7 @@ export default function RegisterPage() {
       </label>
 
       <h2>{t.activity}</h2>
-      {types?.length === 0 && <p><Link to="/mas/actividades">{t.noActivityTypes}</Link></p>}
+      {types?.length === 0 && <p><Link to="/ajustes/actividades">{t.noActivityTypes}</Link></p>}
       <form className="stack" onSubmit={saveActivity}>
         <select aria-label={t.activity} value={typeId} onChange={(e) => setTypeId(e.target.value)}>
           <option value="">{t.chooseActivity}</option>

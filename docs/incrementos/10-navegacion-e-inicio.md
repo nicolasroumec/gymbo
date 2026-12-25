@@ -6,7 +6,7 @@ Rama: `feat/home`.
 
 - [x] **`feat: add week summary logic`**
   `lib/week.ts` y test: semana de lunes a domingo, cambio de mes y de año, varios registros en un día.
-- [ ] **`feat: add new navigation`**
+- [x] **`feat: add new navigation`**
   Cuatro pestañas, costado en PC y rutas nuevas. Lo que estaba en Más queda accesible desde Plan y Ajustes.
 - [ ] **`feat: add home page`**
   Barra de la semana, rutina que toca, objetivos, otra rutina y sesión libre. Se separa de `WorkoutPage`.

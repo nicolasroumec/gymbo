@@ -2,11 +2,13 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { readPref, writePref } from './storage'
 
 const es = {
-  train: 'Entrenar',
+  sections: 'Secciones',
+  home: 'Inicio',
   register: 'Registrar',
   history: 'Historial',
-  stats: 'Estadísticas',
-  more: 'Más',
+  progress: 'Progreso',
+  plan: 'Plan',
+  settings: 'Ajustes',
   email: 'Email',
   password: 'Contraseña',
   signIn: 'Entrar',
@@ -133,7 +135,7 @@ const es = {
   invalidActivity: 'Revisá los números: minutos y km aceptan decimales; el resto, enteros.',
   jumpTime: 'Salto',
   totalTime: 'Total',
-  noActivityTypes: 'Todavía no hay tipos de actividad: cargalos en Más.',
+  noActivityTypes: 'Todavía no hay tipos de actividad: cargalos en Ajustes.',
   bodyWeight: 'Peso corporal (kg)',
   steps: 'Pasos',
   invalidWeight: 'El peso tiene que ser un número mayor a 0.',
@@ -165,7 +167,7 @@ const es = {
   color_cyan: 'Celeste',
   color_pink: 'Rosa',
   freeWorkoutHint: 'O agregá ejercicios abajo para una sesión libre.',
-  emptyRoutine: 'Esta rutina no tiene ejercicios: cargá su receta en Más → Rutinas.',
+  emptyRoutine: 'Esta rutina no tiene ejercicios: cargá su receta en Plan → Rutinas.',
   target: 'Objetivo',
   todayTarget: 'Hoy',
   useTarget: 'Usar',
@@ -223,11 +225,13 @@ export type Texts = typeof es
 
 // El tipo Texts obliga a que inglés tenga exactamente las mismas claves que español.
 const en: Texts = {
-  train: 'Train',
+  sections: 'Sections',
+  home: 'Home',
   register: 'Log',
   history: 'History',
-  stats: 'Stats',
-  more: 'More',
+  progress: 'Progress',
+  plan: 'Plan',
+  settings: 'Settings',
   email: 'Email',
   password: 'Password',
   signIn: 'Sign in',
@@ -354,7 +358,7 @@ const en: Texts = {
   invalidActivity: 'Check the numbers: minutes and km accept decimals; the rest, whole numbers.',
   jumpTime: 'Jumping',
   totalTime: 'Total',
-  noActivityTypes: 'No activity types yet: add them in More.',
+  noActivityTypes: 'No activity types yet: add them in Settings.',
   bodyWeight: 'Body weight (kg)',
   steps: 'Steps',
   invalidWeight: 'Weight must be a number greater than 0.',
@@ -386,7 +390,7 @@ const en: Texts = {
   color_cyan: 'Cyan',
   color_pink: 'Pink',
   freeWorkoutHint: 'Or add exercises below for a free workout.',
-  emptyRoutine: 'This routine has no exercises: set up its recipe in More → Routines.',
+  emptyRoutine: 'This routine has no exercises: set up its recipe in Plan → Routines.',
   target: 'Target',
   todayTarget: 'Today',
   useTarget: 'Use',
@@ -443,7 +447,7 @@ const en: Texts = {
 export type Lang = 'es' | 'en'
 const dictionaries: Record<Lang, Texts> = { es, en }
 
-// Lo elegido en Más gana; si no hay nada, el idioma del navegador (español o, si no, inglés).
+// Lo elegido en Ajustes gana; si no hay nada, el idioma del navegador (español o, si no, inglés).
 export function detectLang(saved: string | null, browser: string): Lang {
   if (saved === 'es' || saved === 'en') return saved
   return browser.toLowerCase().startsWith('es') ? 'es' : 'en'

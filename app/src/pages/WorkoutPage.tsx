@@ -1,5 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import Icon from '../components/Icon'
 import { useI18n, type Texts } from '../lib/i18n'
 import { filterExercises } from '../lib/exercises'
 import {
@@ -212,7 +214,12 @@ export default function WorkoutPage() {
 
   return (
     <>
-      <h1>{draft.editing ? t.editWorkout : t.workout}{routineName && ` · ${routineName}`}</h1>
+      <div className="page-head">
+        <h1>{draft.editing ? t.editWorkout : t.workout}{routineName && ` · ${routineName}`}</h1>
+        <Link to="/ajustes" className="icon-button" aria-label={t.settings}><Icon name="settings" /></Link>
+      </div>
+      {/* Provisorio: hasta que Inicio tenga los paneles de carga rápida */}
+      <nav className="menu" aria-label={t.register}><Link to="/registrar">{t.register}</Link></nav>
       {message &&
         (message === 'workoutSaved' ? (
           <p role="status" className="success">{t.workoutSaved}</p>
