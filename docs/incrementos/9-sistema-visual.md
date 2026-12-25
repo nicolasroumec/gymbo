@@ -4,8 +4,8 @@ Alcance y criterios: [especificación, incremento 9](../especificacion.md#9-sist
 Diseño: [maqueta](../maqueta.html).
 Rama: `feat/design-system`.
 
-- [ ] **`feat: add routine color`**
-  Migración con el skill `migracion`, revisión con `revisor-seguridad`, `db push` con OK del usuario, tipos regenerados y `lib/export.ts`.
+- [x] **`feat: add routine color`**
+  Migración con el skill `migracion`, revisión con `revisor-seguridad`, `db push` con OK del usuario y tipos regenerados. `nextColor` en `lib/routines.ts`, con test. La exportación no cambia: ya lee todas las columnas.
 - [ ] **`feat: add color tokens and typography`**
   Variables en `index.css`, Archivo en `app/public/` con su licencia y `woff2` en `globPatterns` de la PWA.
 - [ ] **`feat: add base UI components`**

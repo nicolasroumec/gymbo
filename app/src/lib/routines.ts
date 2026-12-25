@@ -2,6 +2,15 @@ import type { SetType } from './draft'
 import type { Texts } from './i18n'
 import { parseWholeNumber } from './numbers'
 
+// Colores de rutina, en el orden en que se asignan. Los mismos valores que el check de routines.color.
+export const ROUTINE_COLORS = ['blue', 'yellow', 'green', 'orange', 'purple', 'cyan', 'pink'] as const
+export type RoutineColor = (typeof ROUTINE_COLORS)[number]
+
+// Color para una rutina nueva: el primero sin usar. Si están todos usados, vuelve a empezar.
+export function nextColor(used: readonly string[]): RoutineColor {
+  return ROUTINE_COLORS.find((c) => !used.includes(c)) ?? ROUTINE_COLORS[used.length % ROUTINE_COLORS.length]
+}
+
 // Mueve un elemento una posición arriba (-1) o abajo (+1). En los bordes devuelve la lista igual.
 export function moveItem<T>(list: readonly T[], index: number, delta: -1 | 1): T[] {
   const target = index + delta

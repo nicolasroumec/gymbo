@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
-import { moveItem, positionChanges } from '../lib/routines'
+import { moveItem, nextColor, positionChanges } from '../lib/routines'
 import { dbErrorKey } from '../lib/dbErrors'
 import type { Tables } from '../lib/database.types'
 
@@ -36,7 +36,8 @@ export default function RoutinesPage() {
   async function add(e: FormEvent) {
     e.preventDefault()
     const position = routines?.length ?? 0 // al final del ciclo
-    if (await run(supabase.from('routines').insert({ name: name.trim(), position }))) setName('')
+    const color = nextColor(routines?.map((r) => r.color) ?? [])
+    if (await run(supabase.from('routines').insert({ name: name.trim(), position, color }))) setName('')
   }
 
   function rename(r: Routine, next: string) {

@@ -75,7 +75,7 @@ Diez tablas. La unidad mínima es la **serie**: una fila por serie, así las est
 | --- | --- | --- |
 | `muscle_groups` | name, block, archived | Lista editable de grupos musculares. Nombre único por usuario. `block` = `push`, `pull`, `legs`, `core` u `other`, para el balance empuje / tirón / piernas. Con ejercicios no se borra (`on delete restrict`): se archiva |
 | `exercises` | name, muscle_group_id, equipment, weight_step, video_url, video_start_s, notes, archived | Catálogo. Nombre único por usuario. Se archiva en vez de borrar si tiene historial. `notes` = nota fija que se ve cada vez que se carga ("asiento en 4"). `weight_step` = salto de peso propio; vacío = el del equipo (5 kg máquina, 2,5 kg el resto) |
-| `routines` | name, position, active, notes | Una rutina del plan (EMPUJE, TORSO A). `position` = orden del ciclo |
+| `routines` | name, position, active, color, notes | Una rutina del plan (EMPUJE, TORSO A). `position` = orden del ciclo. `color` = uno de siete (`blue`, `yellow`, `green`, `orange`, `purple`, `cyan`, `pink`); se puede repetir |
 | `routine_exercises` | routine_id, exercise_id, position, target_sets, rep_min, rep_max, default_set_type, rest_s, superset_group | Receta de cada rutina. El rango de reps alimenta la progresión |
 | `workouts` | date, routine_id (opcional), notes | Una sesión real. Sin rutina = sesión libre |
 | `workout_sets` | workout_id, exercise_id, position, set_number, reps, seconds, weight_kg, set_type, tempo, superset_group, notes | Una fila por serie. `reps` o `seconds`, nunca ambos vacíos (check constraint). |
@@ -254,11 +254,11 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - **Paneles:** `<dialog>` nativo para opciones y carga rápida. Borrar se deshace desde un aviso, sin `confirm()`.
 
 ### 9. Sistema visual
-- Migración: `routines.color` (texto con check de los siete valores, obligatorio). Las rutinas existentes reciben colores distintos según su posición. Tipos regenerados y columna incluida en la exportación.
+- Migración: `routines.color` (texto con check de los siete valores, obligatorio). Las rutinas existentes reciben colores distintos según su posición. Tipos regenerados; la exportación la incluye sin cambios.
 - Variables de color, tipografía e íconos SVG propios. La fuente entra en la caché de la PWA.
 - Componentes base: panel, aviso con deshacer, selector segmentado y disco de rutina.
 - [ ] Las pantallas actuales siguen andando con la tipografía y los colores nuevos, en claro y oscuro.
-- [ ] Cada rutina tiene un color guardado en la base.
+- [x] Cada rutina tiene un color guardado en la base.
 
 ### 10. Navegación y Hoy
 - Pestañas nuevas y navegación lateral en PC. Hasta su incremento, Historial, Progreso y Plan muestran las pantallas actuales.

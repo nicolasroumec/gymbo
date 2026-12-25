@@ -317,6 +317,7 @@ export type Database = {
       routines: {
         Row: {
           active: boolean
+          color: string
           created_at: string
           id: string
           name: string
@@ -327,6 +328,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          color?: string
           created_at?: string
           id?: string
           name: string
@@ -336,6 +338,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          color?: string
           created_at?: string
           id?: string
           name?: string
