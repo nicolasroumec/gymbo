@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import { loadDraft, repeatDraft, saveDraft, setsToNotation, workoutToDraft, type Draft } from '../lib/draft'
 import { formatDate } from '../lib/history'
+import DiscardedToast from '../components/DiscardedToast'
 import { format } from '../lib/sets'
 
 export default function WorkoutDetailPage() {
@@ -56,7 +57,7 @@ export default function WorkoutDetailPage() {
       {routineName && <p className="muted">{routineName}</p>}
 
       {workout?.exercises.map((ex, i) => {
-        const special = ex.sets.flatMap((s, j) => (s.set_type && s.set_type !== 'normal' ? [`${j + 1}: ${t[`setShort_${s.set_type}`]}`] : []))
+        const special = ex.sets.flatMap((s, j) => (s.set_type && s.set_type !== 'normal' ? [`${j + 1}: ${t[`setType_${s.set_type}`]}`] : []))
         return (
           <section key={i} className={ex.superset ? 'card superset' : 'card'}>
             {ex.superset && <p className="tag">{t.superset} {ex.superset}</p>}
@@ -80,6 +81,7 @@ export default function WorkoutDetailPage() {
           <button className="secondary" onClick={remove} disabled={busy}>{t.delete}</button>
         </div>
       )}
+      <DiscardedToast />
     </>
   )
 }

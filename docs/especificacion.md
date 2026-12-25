@@ -17,7 +17,7 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
 | 9. Sistema visual | Terminado |
 | 10. Navegación e Inicio | Terminado |
-| 11. Sesión | Pendiente |
+| 11. Sesión | Terminado (falta probarlo en el gym) |
 | 12. Historial y Progreso | Pendiente |
 | 13. Plan, Ajustes y cierre | Pendiente |
 
@@ -274,7 +274,10 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - En `⋯`: tempo, superserie, notación y quitar ejercicio. Tocando el número de serie: tipo, nota y quitar serie. El tempo elegido se ve debajo del nombre.
 - El descanso se guarda en el dispositivo: sigue al cambiar de pestaña o recargar.
 - Al salir queda una barra "Sesión en curso" con el descanso sobre las pestañas.
-- Terminar muestra un resumen (series hechas y récords) antes de guardar. El borrador se borra solo cuando Supabase confirma.
+- Terminar muestra un resumen (series hechas, récords y fecha) antes de guardar. El borrador se borra solo cuando Supabase confirma.
+- Una serie sin reps no se puede tildar: avisa en el momento y lleva al campo. Quitar y descartar se deshacen desde un aviso.
+- **Para que se entienda sin explicación:** la columna Anterior se llama "Última vez", los tipos de serie van con su nombre y una frase que los explica (no `C`, `D`, `F`, `RP`), y una ayuda corta aparece hasta tildar la primera serie.
+- En Inicio, la barra "Sesión en curso" aparece solo mientras corre el descanso, porque ya hay un botón para seguir.
 - [ ] Se completa una sesión en el gym con una mano, sin perder el descanso al salir y volver.
 
 ### 12. Historial y Progreso

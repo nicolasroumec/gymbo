@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { RestProvider } from './lib/rest'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
 import LoginPage from './pages/LoginPage'
@@ -32,28 +33,31 @@ export default function App() {
   if (session === undefined) return null
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
-        <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
-          <Route index element={<HomePage />} />
-          <Route path="sesion" element={<WorkoutPage />} />
-          <Route path="historial" element={<HistoryPage />} />
-          <Route path="historial/:id" element={<WorkoutDetailPage />} />
-          <Route path="progreso" element={<StatsPage />} />
-          <Route path="plan" element={<PlanPage />} />
-          <Route path="plan/grupos" element={<MuscleGroupsPage />} />
-          <Route path="plan/rutinas" element={<RoutinesPage />} />
-          <Route path="plan/rutinas/:id" element={<RoutineFormPage />} />
-          <Route path="plan/ejercicios" element={<ExercisesPage />} />
-          <Route path="plan/ejercicios/nuevo" element={<ExerciseFormPage />} />
-          <Route path="plan/ejercicios/:id" element={<ExerciseFormPage />} />
-          <Route path="ajustes" element={<SettingsPage />} />
-          <Route path="ajustes/actividades" element={<ActivityTypesPage />} />
-          <Route path="ajustes/exportar" element={<ExportPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <RestProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
+          {/* La sesión ocupa toda la pantalla: va sin las pestañas del Layout */}
+          <Route path="/sesion" element={session ? <WorkoutPage /> : <Navigate to="/login" replace />} />
+          <Route element={session ? <Layout /> : <Navigate to="/login" replace />}>
+            <Route index element={<HomePage />} />
+            <Route path="historial" element={<HistoryPage />} />
+            <Route path="historial/:id" element={<WorkoutDetailPage />} />
+            <Route path="progreso" element={<StatsPage />} />
+            <Route path="plan" element={<PlanPage />} />
+            <Route path="plan/grupos" element={<MuscleGroupsPage />} />
+            <Route path="plan/rutinas" element={<RoutinesPage />} />
+            <Route path="plan/rutinas/:id" element={<RoutineFormPage />} />
+            <Route path="plan/ejercicios" element={<ExercisesPage />} />
+            <Route path="plan/ejercicios/nuevo" element={<ExerciseFormPage />} />
+            <Route path="plan/ejercicios/:id" element={<ExerciseFormPage />} />
+            <Route path="ajustes" element={<SettingsPage />} />
+            <Route path="ajustes/actividades" element={<ActivityTypesPage />} />
+            <Route path="ajustes/exportar" element={<ExportPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </RestProvider>
   )
 }
