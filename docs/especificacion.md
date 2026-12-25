@@ -15,7 +15,7 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 6. Estadísticas | Terminado (falta probarlo con datos reales) |
 | 7. Progresión | Terminado (falta probarlo con datos reales) |
 | 8. PWA y pulido | Terminado (falta instalarla y bajar un respaldo) |
-| 9. Sistema visual | Pendiente |
+| 9. Sistema visual | Terminado |
 | 10. Navegación y Hoy | Pendiente |
 | 11. Sesión | Pendiente |
 | 12. Historial y Progreso | Pendiente |
@@ -257,7 +257,7 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - Migración: `routines.color` (texto con check de los siete valores, obligatorio). Las rutinas existentes reciben colores distintos según su posición. Tipos regenerados; la exportación la incluye sin cambios.
 - Variables de color, tipografía e íconos SVG propios. La fuente entra en la caché de la PWA.
 - Componentes base: panel, aviso con deshacer, selector segmentado y disco de rutina.
-- [ ] Las pantallas actuales siguen andando con la tipografía y los colores nuevos, en claro y oscuro.
+- [x] Las pantallas actuales siguen andando con la tipografía y los colores nuevos, en claro y oscuro.
 - [x] Cada rutina tiene un color guardado en la base.
 
 ### 10. Navegación y Hoy
