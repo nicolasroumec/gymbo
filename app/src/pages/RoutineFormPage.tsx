@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
+import Icon from '../components/Icon'
 import { filterExercises } from '../lib/exercises'
 import { SET_TYPES, type SetType } from '../lib/draft'
 import { moveItem, recipeToItems, toRecipeRows, type RecipeItem } from '../lib/routines'
@@ -90,9 +91,9 @@ export default function RoutineFormPage() {
           </div>
           <div className="actions">
             <button type="button" className="secondary" aria-label={t.moveUp} disabled={i === 0}
-              onClick={() => setItems((list) => moveItem(list, i, -1))}>↑</button>
+              onClick={() => setItems((list) => moveItem(list, i, -1))}><Icon name="up" /></button>
             <button type="button" className="secondary" aria-label={t.moveDown} disabled={i === items.length - 1}
-              onClick={() => setItems((list) => moveItem(list, i, 1))}>↓</button>
+              onClick={() => setItems((list) => moveItem(list, i, 1))}><Icon name="down" /></button>
             <button type="button" className="secondary" onClick={() => setItems((list) => list.filter((_, k) => k !== i))}>
               {t.removeExercise}
             </button>

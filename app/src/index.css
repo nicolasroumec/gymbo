@@ -687,3 +687,199 @@ a.button.secondary {
 .table .total > * {
   font-weight: 700;
 }
+
+/* Ícono de trazo: del color del texto */
+.icon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Botón de solo ícono: sin fondo, con área de toque completa */
+button.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  color: var(--text);
+  background: none;
+}
+
+/* Disco de rutina: un anillo grueso, como un disco de pesas visto de frente */
+.disc {
+  flex: none;
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 8px solid var(--disc);
+  border-radius: 50%;
+}
+
+.list.with-disc a {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.name-color {
+  flex: 1 1 100%;
+  display: flex;
+  gap: 4px;
+}
+
+.rows .name-color input {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Selector segmentado: radios nativos con el círculo oculto a la vista */
+.segmented {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.segmented legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.segmented > div {
+  display: flex;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: 10px;
+}
+
+.segmented label {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 15px;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.segmented label:has(:checked) {
+  color: var(--bg);
+  background: var(--text);
+  font-weight: 650;
+}
+
+.segmented label:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Panel: sube desde abajo en el celular, centrado en pantallas anchas */
+.panel {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--bg);
+  border: 0;
+  border-radius: 20px 20px 0 0;
+}
+
+.panel::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.panel > div {
+  padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+}
+
+.panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.panel h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 640px) {
+  .panel {
+    margin: auto;
+    border-radius: 16px;
+  }
+}
+
+/* Colores de rutina para elegir */
+.colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.colors button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  color: var(--text);
+  background: none;
+  border: 2px solid var(--border);
+}
+
+.colors button[aria-pressed='true'] {
+  font-weight: 700;
+  border-color: var(--text);
+}
+
+/* Aviso con Deshacer: flota sobre las pestañas */
+.toast {
+  position: fixed;
+  inset: auto 12px calc(var(--tabs-h) + 12px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 4px 4px 4px 16px;
+  color: var(--bg);
+  background: var(--text);
+  border-radius: 10px;
+}
+
+.toast button {
+  color: inherit;
+  background: none;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

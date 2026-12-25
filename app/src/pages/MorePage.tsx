@@ -3,6 +3,7 @@ import { version } from '../../package.json'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Lang } from '../lib/i18n'
+import Segmented from '../components/Segmented'
 import { applyTheme, loadTheme, type Theme } from '../lib/theme'
 
 export default function MorePage() {
@@ -31,21 +32,22 @@ export default function MorePage() {
         <Link to="/mas/exportar">{t.export}</Link>
       </nav>
       <div className="settings">
-        <label>
-          {t.language}
-          <select value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
-            <option value="es">Español</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <label>
-          {t.theme}
-          <select value={theme} onChange={(e) => changeTheme(e.target.value as Theme)}>
-            <option value="system">{t.themeSystem}</option>
-            <option value="light">{t.themeLight}</option>
-            <option value="dark">{t.themeDark}</option>
-          </select>
-        </label>
+        <Segmented<Lang>
+          label={t.language}
+          value={lang}
+          onChange={setLang}
+          options={[{ value: 'es', label: 'Español' }, { value: 'en', label: 'English' }]}
+        />
+        <Segmented<Theme>
+          label={t.theme}
+          value={theme}
+          onChange={changeTheme}
+          options={[
+            { value: 'system', label: t.themeSystem },
+            { value: 'light', label: t.themeLight },
+            { value: 'dark', label: t.themeDark },
+          ]}
+        />
         {error && <p role="alert" className="error">{t.signOutError}</p>}
         <button type="button" onClick={signOut}>
           {t.signOut}
