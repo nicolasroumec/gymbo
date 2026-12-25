@@ -371,24 +371,6 @@ button.secondary {
   flex: 1;
 }
 
-/* Tarjeta de un ejercicio en la sesión */
-.card {
-  padding: 12px;
-  margin-bottom: 16px;
-  background: var(--surface);
-  border-radius: 8px;
-}
-
-.card h2 {
-  font-size: 18px;
-  margin: 0 0 4px;
-}
-
-.card > p {
-  margin: 0 0 8px;
-  font-size: 14px;
-}
-
 /* Sesión: pantalla completa, un ejercicio abierto y el resto en una línea */
 .session > header {
   display: flex;
@@ -738,18 +720,6 @@ button.danger {
   text-underline-offset: 4px;
 }
 
-/* Superserie: barra de color a la izquierda y etiqueta arriba */
-.card.superset {
-  border-left: 4px solid var(--text);
-}
-
-.card .tag {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-
 /* Atajo de notación: campo de texto + Aplicar en una línea */
 .notation {
   display: flex;
@@ -903,16 +873,6 @@ h2 {
   font-size: 16px;
 }
 
-/* Link con aspecto de botón secundario, dentro de una fila */
-a.button.secondary {
-  margin: 0;
-  padding: 0 16px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-/* "Hoy toca": tarjeta con la rutina del día y Empezar */
 /* Inicio: la semana como una barra con discos */
 .date::first-letter {
   text-transform: uppercase;

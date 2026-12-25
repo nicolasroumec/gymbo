@@ -13,7 +13,7 @@ Rama: `feat/plan-settings`.
   Historial sin ventanas del navegador: borrar una sesión se deshace, y reemplazar la que está en curso se pregunta en un panel.
 - [x] **`fix: improve accessibility`**
   Lo que salga de la revisión con el skill `accessibility`.
-- [ ] **`feat: refresh app icon and remove old styles`**
+- [x] **`feat: refresh app icon and remove old styles`**
   Ícono, manifest, CSS y textos sin uso.
 - [ ] **`docs: update screenshots and close increment 13`**
   Versión 2.0.0: el rediseño incluye una migración.
