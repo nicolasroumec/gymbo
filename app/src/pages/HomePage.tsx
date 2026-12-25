@@ -181,7 +181,7 @@ export default function HomePage() {
           ) : (
             <>
               {next && <button className="primary" onClick={() => startRoutine(next.id)}>{t.start}</button>}
-              {!next && <p><Link to="/plan/rutinas">{t.noRoutines}</Link></p>}
+              {!next && <p><Link to="/plan">{t.noRoutines}</Link></p>}
               <div className="actions">
                 {next && <button className="secondary" onClick={() => setChoosing(true)}>{t.otherRoutine}</button>}
                 <button className="secondary" onClick={() => open(newDraft())}>{t.freeWorkout}</button>

@@ -16,15 +16,16 @@
   --bg: light-dark(#fff, #17191b);
   --surface: light-dark(#f0f1ef, #23272a);
   --border: light-dark(#d9dbd8, #363b3f);
+  --field: light-dark(#7c8388, #747b80); /* borde de los campos: 3:1 contra el fondo, para que se vea dónde escribir */
   --error: light-dark(#b8231a, #ff8a80);
 
   /* Colores de rutina: los mismos nombres que routines.color. No usarlos para botones ni gráficos. */
   --blue: light-dark(#1d5fd1, #5b96f5);
-  --yellow: #f2b600;
+  --yellow: light-dark(#b07d00, #f2b600);
   --green: light-dark(#1b8a4e, #3dbb75);
   --orange: light-dark(#e0661a, #ff9142);
   --purple: light-dark(#7a3fc4, #a981f0);
-  --cyan: light-dark(#1a9db8, #4cc6de);
+  --cyan: light-dark(#168ea6, #4cc6de);
   --pink: light-dark(#d63f87, #f27bb0);
   --gray: light-dark(#7c8388, #9aa1a6); /* sesión libre */
 
@@ -48,6 +49,10 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-padding-bottom: calc(var(--tabs-h) + 72px); /* que las barras fijas no tapen lo enfocado */
+}
+
 body {
   margin: 0;
 }
@@ -55,6 +60,11 @@ body {
 :focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
+}
+
+/* Recibe el foco solo por código, al cambiar de pantalla: no hace falta el recuadro */
+h1:focus-visible {
+  outline: none;
 }
 
 main {
@@ -85,8 +95,13 @@ textarea {
   padding: 8px 12px;
   color: inherit;
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--field);
   border-radius: 8px;
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 button {
@@ -256,53 +271,6 @@ button.secondary {
   border: 1px solid var(--border);
 }
 
-/* Links de Plan y Ajustes a cada pantalla */
-.menu {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: 24px;
-}
-
-.menu a {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 1px solid var(--border);
-}
-
-/* Filas editables: nombre arriba a lo ancho, controles abajo (entra en 360 px) */
-.rows {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.rows li,
-form.rows {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.rows input {
-  flex: 1 1 100%;
-}
-
-.rows select {
-  flex: 1;
-  width: auto;
-}
-
-.rows .archived input {
-  color: var(--muted);
-  text-decoration: line-through;
-}
-
 .muted {
   color: var(--muted);
 }
@@ -367,6 +335,16 @@ form.rows {
   padding-top: 15svh;
 }
 
+.login h1 {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+
+.plan-list.settings-links {
+  margin: 24px 0;
+}
 
 /* Campo con etiqueta arriba */
 .field {
@@ -391,24 +369,6 @@ form.rows {
 
 .actions button {
   flex: 1;
-}
-
-/* Tarjeta de un ejercicio en la sesión */
-.card {
-  padding: 12px;
-  margin-bottom: 16px;
-  background: var(--surface);
-  border-radius: 8px;
-}
-
-.card h2 {
-  font-size: 18px;
-  margin: 0 0 4px;
-}
-
-.card > p {
-  margin: 0 0 8px;
-  font-size: 14px;
 }
 
 /* Sesión: pantalla completa, un ejercicio abierto y el resto en una línea */
@@ -760,18 +720,6 @@ button.danger {
   text-underline-offset: 4px;
 }
 
-/* Superserie: barra de color a la izquierda y etiqueta arriba */
-.card.superset {
-  border-left: 4px solid var(--text);
-}
-
-.card .tag {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
-}
-
 /* Atajo de notación: campo de texto + Aplicar en una línea */
 .notation {
   display: flex;
@@ -864,28 +812,6 @@ body:has(.resume) .toast {
   height: 64px;
 }
 
-/* Grupo de checkboxes (campos de un tipo de actividad): ocupa todo el ancho de la fila */
-.fields {
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 16px;
-  margin: 0;
-  padding: 4px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.fields legend {
-  padding: 0 4px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.rows .fields input {
-  flex: none;
-}
-
 h2 {
   font-size: 18px;
   margin: 24px 0 12px;
@@ -947,16 +873,6 @@ h2 {
   font-size: 16px;
 }
 
-/* Link con aspecto de botón secundario, dentro de una fila */
-a.button.secondary {
-  margin: 0;
-  padding: 0 16px;
-  color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-/* "Hoy toca": tarjeta con la rutina del día y Empezar */
 /* Inicio: la semana como una barra con discos */
 .date::first-letter {
   text-transform: uppercase;
@@ -1464,17 +1380,6 @@ a.icon-button {
   border-radius: 50%;
 }
 
-.name-color {
-  flex: 1 1 100%;
-  display: flex;
-  gap: 4px;
-}
-
-.rows .name-color input {
-  flex: 1;
-  min-width: 0;
-}
-
 /* Selector segmentado: radios nativos con el círculo oculto a la vista */
 .segmented {
   min-width: 0;
@@ -1571,26 +1476,160 @@ a.icon-button {
   }
 }
 
-/* Colores de rutina para elegir */
-.colors {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+/* Plan: dos secciones que son links, con el aspecto del selector segmentado */
+.switch {
+  display: flex;
+  margin-bottom: 16px;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: 10px;
 }
 
-.colors button {
+.switch a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.switch a[aria-current] {
+  color: var(--bg);
+  background: var(--text);
+  font-weight: 650;
+}
+
+/* Pantalla interna: flecha para volver y título */
+.back-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px -10px;
+}
+
+.back-head h1 {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Lista de rutinas, ejercicios o grupos: tocar la fila la abre */
+.plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+
+.plan-list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.plan-list li > a,
+.plan-list li > button:only-child {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 0;
   color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
   background: none;
-  border: 2px solid var(--border);
+  border-radius: 0;
+}
+
+.plan-list strong {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.plan-list .muted {
+  font-size: 14px;
+}
+
+.plan-list .archived strong {
+  color: var(--muted);
+}
+
+a.button.wide {
+  margin: 8px 0 16px;
+}
+
+/* Rutina: color, ejercicios con sus números y acciones */
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.colors > span {
+  flex: 1 1 100%;
 }
 
 .colors button[aria-pressed='true'] {
-  font-weight: 700;
-  border-color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--text);
+}
+
+.recipe-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recipe-item header {
+  display: flex;
+  align-items: center;
+}
+
+.recipe-item h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.recipe-item h3 .small {
+  display: block;
+  font-weight: 400;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.numbers label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.numbers input {
+  color: var(--text);
+  width: 100%;
+  padding: 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.form-actions .wide {
+  margin: 0;
 }
 
 /* Aviso con Deshacer: flota sobre las pestañas */

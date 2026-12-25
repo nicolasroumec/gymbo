@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
+import PageHead from '../components/PageHead'
 import { fetchBackup, TABLES, toCsv, toJson, type FetchPage, type TableName } from '../lib/export'
 
 // Orden por id: estable entre páginas (en una fecha repetida, una fila podría saltearse).
@@ -45,7 +46,7 @@ export default function ExportPage() {
 
   return (
     <>
-      <h1>{t.export}</h1>
+      <PageHead title={t.export} back="/ajustes" />
       {message &&
         (message === 'exportDone' ? (
           <p role="status" className="success">{t.exportDone}</p>
@@ -56,7 +57,7 @@ export default function ExportPage() {
       <h2>{t.fullBackup}</h2>
       <div className="stack">
         <p className="muted">{t.fullBackupHint}</p>
-        <button onClick={() => run('json')} disabled={busy}>{busy ? t.exporting : t.downloadJson}</button>
+        <button type="button" className="primary wide" onClick={() => run('json')} disabled={busy}>{busy ? t.exporting : t.downloadJson}</button>
       </div>
 
       <h2>{t.spreadsheet}</h2>
@@ -68,7 +69,7 @@ export default function ExportPage() {
             {TABLES.map((name) => <option key={name} value={name}>{t[`table_${name}`]}</option>)}
           </select>
         </label>
-        <button className="secondary" onClick={() => run('csv')} disabled={busy}>{busy ? t.exporting : t.downloadCsv}</button>
+        <button type="button" className="secondary wide" onClick={() => run('csv')} disabled={busy}>{busy ? t.exporting : t.downloadCsv}</button>
       </div>
     </>
   )

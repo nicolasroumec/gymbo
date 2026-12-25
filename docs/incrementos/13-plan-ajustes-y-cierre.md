@@ -4,15 +4,16 @@ Alcance y criterios: [especificación, incremento 13](../especificacion.md#13-pl
 Diseño: [maqueta](../maqueta.html).
 Rama: `feat/plan-settings`.
 
-- [ ] **`feat: redesign routines`**
-  Nombre, color, orden, receta y archivar. Borrar solo sin sesiones.
-- [ ] **`feat: redesign exercises`**
-  Catálogo, formulario y grupos musculares.
-- [ ] **`feat: redesign settings and login`**
+- [x] **`feat: redesign routines and exercises`**
+  Plan con dos secciones. Rutina en una sola pantalla: nombre, color, ejercicios, archivar y borrar solo sin sesiones.
+  Catálogo, formulario de ejercicio y grupos musculares. Borrar se deshace desde un aviso.
+- [x] **`feat: redesign settings and login`**
   Ajustes, tipos de actividad, exportar y login.
-- [ ] **`fix: improve accessibility`**
+- [x] **`fix: undo workout deletion`**
+  Historial sin ventanas del navegador: borrar una sesión se deshace, y reemplazar la que está en curso se pregunta en un panel.
+- [x] **`fix: improve accessibility`**
   Lo que salga de la revisión con el skill `accessibility`.
-- [ ] **`feat: refresh app icon and remove old styles`**
+- [x] **`feat: refresh app icon and remove old styles`**
   Ícono, manifest, CSS y textos sin uso.
-- [ ] **`docs: update screenshots and close increment 13`**
-  Versión 2.0.0: el rediseño incluye una migración.
+- [x] **`docs: update screenshots and close increment 13`**
+  Versión 0.4.0: sigue al último tag (`v0.3.0`), y en 0.x un cambio con migración sube el número del medio.

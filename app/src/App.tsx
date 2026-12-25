@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { RestProvider } from './lib/rest'
 import { supabase } from './lib/supabase'
 import Layout from './components/Layout'
+import RouteFocus from './components/RouteFocus'
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
 import WorkoutPage from './pages/WorkoutPage'
@@ -34,6 +35,7 @@ export default function App() {
   return (
     <RestProvider>
       <BrowserRouter>
+        <RouteFocus />
         <Routes>
           <Route path="/login" element={session ? <Navigate to="/" replace /> : <LoginPage />} />
           {/* La sesión ocupa toda la pantalla: va sin las pestañas del Layout */}
@@ -42,11 +44,12 @@ export default function App() {
             <Route index element={<HomePage />} />
             <Route path="historial/:date?" element={<HistoryPage />} />
             <Route path="progreso" element={<StatsPage />} />
-            <Route path="plan" element={<PlanPage />} />
+            <Route path="plan" element={<PlanPage />}>
+              <Route index element={<RoutinesPage />} />
+              <Route path="ejercicios" element={<ExercisesPage />} />
+            </Route>
             <Route path="plan/grupos" element={<MuscleGroupsPage />} />
-            <Route path="plan/rutinas" element={<RoutinesPage />} />
             <Route path="plan/rutinas/:id" element={<RoutineFormPage />} />
-            <Route path="plan/ejercicios" element={<ExercisesPage />} />
             <Route path="plan/ejercicios/nuevo" element={<ExerciseFormPage />} />
             <Route path="plan/ejercicios/:id" element={<ExerciseFormPage />} />
             <Route path="ajustes" element={<SettingsPage />} />
