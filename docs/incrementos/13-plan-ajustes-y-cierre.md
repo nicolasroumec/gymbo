@@ -15,5 +15,5 @@ Rama: `feat/plan-settings`.
   Lo que salga de la revisión con el skill `accessibility`.
 - [x] **`feat: refresh app icon and remove old styles`**
   Ícono, manifest, CSS y textos sin uso.
-- [ ] **`docs: update screenshots and close increment 13`**
-  Versión 2.0.0: el rediseño incluye una migración.
+- [x] **`docs: update screenshots and close increment 13`**
+  Versión 0.4.0: sigue al último tag (`v0.3.0`), y en 0.x un cambio con migración sube el número del medio.

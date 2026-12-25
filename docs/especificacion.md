@@ -19,7 +19,8 @@ Fuente de verdad del proyecto para personas y agentes. Si el código y este docu
 | 10. Navegación e Inicio | Terminado |
 | 11. Sesión | Terminado (falta probarlo en el gym) |
 | 12. Historial y Progreso | Terminado |
-| 13. Plan, Ajustes y cierre | Pendiente |
+| 13. Plan, Ajustes y cierre | Terminado |
+| 14. Primeros pasos | Pendiente |
 
 ## Objetivo y alcance
 
@@ -300,8 +301,17 @@ Diseño aprobado: `docs/maqueta.html` (se abre en el navegador; datos inventados
 - **Ajustes:** tema, idioma, tipos de actividad, exportar y cerrar sesión. Login rediseñado.
 - Revisión de accesibilidad: teclado, contraste, lector de pantalla y movimiento reducido.
 - Ícono de la app, colores del manifest y capturas del README, y borrar el CSS y los textos sin uso.
-- [ ] Ninguna pantalla conserva el diseño anterior.
-- [ ] Las capturas del README muestran la app nueva, con datos inventados.
+- [x] Ninguna pantalla conserva el diseño anterior.
+- [x] Las capturas del README muestran la app nueva, con datos inventados.
+
+### 14. Primeros pasos
+Hoy una cuenta vacía obliga a crear grupos, ejercicios y rutina, uno por uno y en ese orden, antes de poder entrenar. El objetivo es que alguien que nunca usó la app llegue a su primera sesión sin ayuda.
+- Empieza por una maqueta aprobada, antes de tocar código.
+- Inicio guía a la cuenta vacía paso a paso, en vez de mostrar pantallas sin datos.
+- Ejercicios comunes listos para elegir, con su grupo muscular ya puesto. Se pueden editar como los propios.
+- La primera rutina se arma en una sola pantalla, sin salir a crear ejercicios.
+- Sin registro público: las cuentas se siguen creando desde Supabase.
+- [ ] Una persona que nunca usó la app llega a tildar su primera serie sin que nadie le explique.
 
 ## Estadísticas y progresión
 

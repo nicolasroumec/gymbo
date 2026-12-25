@@ -4,9 +4,9 @@ App personal de entrenamiento para un solo usuario: fuerza (series, peso y reps)
 
 **App:** [app-seven-alpha-11.vercel.app](https://app-seven-alpha-11.vercel.app/) (con login: es de uso personal).
 
-| Hoy toca | Sesión en curso | Detalle |
-| --- | --- | --- |
-| <img src="docs/capturas/hoy-toca.png" width="240" alt="Pantalla Entrenar con la rutina que toca y el botón Empezar"> | <img src="docs/capturas/sesion.png" width="240" alt="Grilla de series con lo hecho la vez anterior, un récord marcado y el temporizador de descanso"> | <img src="docs/capturas/detalle.png" width="240" alt="Detalle de una sesión guardada con las series de cada ejercicio"> |
+| Inicio | Sesión | Historial | Progreso |
+| --- | --- | --- | --- |
+| <img src="docs/capturas/inicio.png" width="200" alt="Inicio: la semana como una barra con discos, la rutina que toca y el botón Empezar"> | <img src="docs/capturas/sesion.png" width="200" alt="Sesión: series con lo de la última vez, un récord nuevo y el descanso corriendo"> | <img src="docs/capturas/historial.png" width="200" alt="Historial: calendario del mes con un disco por sesión y el detalle del día elegido"> | <img src="docs/capturas/progreso.png" width="200" alt="Progreso: la conclusión Subiste 16,3 kg desde marzo y el gráfico del 1RM estimado"> |
 
 Los datos de las capturas son inventados.
 
@@ -17,7 +17,8 @@ Los datos de las capturas son inventados.
 - **Avisa los récords** en el momento y arranca el descanso al tildar.
 - **Entiende notación corta:** `8-6-4 x 20` son tres series con 20 kg.
 - **Registra lo demás:** actividades con campos a medida (minutos, km, rondas), peso corporal y pasos.
-- **Muestra el progreso:** 1RM estimado, peso y volumen por ejercicio, récords, series por grupo muscular y sesiones por mes, con gráficos en SVG propio.
+- **Muestra la constancia** en un calendario mensual, con el detalle de cada día.
+- **Dice si mejoraste** en una frase, y no concluye nada si faltan datos. Detrás están los gráficos: 1RM estimado, peso y volumen por ejercicio, récords, series por grupo muscular y sesiones por mes, en SVG propio.
 - **Se instala en el celular** como una app y exporta todos los datos a JSON o CSV.
 - Español e inglés, tema claro y oscuro.
 
