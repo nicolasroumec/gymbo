@@ -5,6 +5,8 @@ import { useI18n, type Texts } from '../lib/i18n'
 import { EQUIPMENT, toExerciseRow, type Equipment, type ExerciseForm } from '../lib/exercises'
 import { formatTimestamp, parseTimestamp, videoLink } from '../lib/video'
 import { dbErrorKey } from '../lib/dbErrors'
+import type { Deleted } from '../components/DeletedToast'
+import PageHead from '../components/PageHead'
 import type { Tables } from '../lib/database.types'
 
 const empty: ExerciseForm = {
@@ -76,12 +78,12 @@ export default function ExerciseFormPage() {
     navigate('/plan/ejercicios')
   }
 
-  // Borrar con historial lo rechaza la base (on delete restrict) y dbErrorKey avisa que se archive.
+  // En uso (con series o en una rutina) lo rechaza la base (on delete restrict) y dbErrorKey avisa que se archive.
   async function remove() {
-    if (!confirm(t.confirmDelete)) return
-    const { error } = await supabase.from('exercises').delete().eq('id', id!)
+    const { data, error } = await supabase.from('exercises').delete().eq('id', id!).select()
     if (error) return setError(dbErrorKey(error))
-    navigate('/plan/ejercicios')
+    const deleted: Deleted = [{ table: 'exercises', rows: data }]
+    navigate('/plan/ejercicios', { state: { deleted } })
   }
 
   async function toggleArchived() {
@@ -92,15 +94,16 @@ export default function ExerciseFormPage() {
 
   // Grupos activos, más el del ejercicio aunque esté archivado.
   const options = groups.filter((g) => !g.archived || g.id === form.muscleGroupId)
+  const hasMore = Boolean(form.weightStep || form.videoUrl || form.videoStart || form.notes)
   // Link de prueba con el minuto, para comprobar que arranca donde querés.
   const link = videoLink(form.videoUrl, parseTimestamp(form.videoStart))
 
   return (
     <>
-      <h1>{id ? t.editExercise : t.newExercise}</h1>
+      <PageHead title={id ? t.editExercise : t.newExercise} back="/plan/ejercicios" />
       {error && <p role="alert" className="error">{t[error]}</p>}
       {loaded && (
-        <form className="settings" onSubmit={save}>
+        <form className="settings" noValidate onSubmit={save}>
           <label>
             {t.name}
             <input name="name" required value={form.name} onChange={set} />
@@ -114,7 +117,7 @@ export default function ExerciseFormPage() {
               ))}
             </select>
           </label>
-          {groups.length === 0 && <Link to="/plan/grupos">{t.muscleGroups}</Link>}
+          {groups.length === 0 && <Link to="/plan/grupos">{t.createGroupsFirst}</Link>}
           <label>
             {t.equipment}
             <select name="equipment" value={form.equipment} onChange={set}>
@@ -124,35 +127,42 @@ export default function ExerciseFormPage() {
               ))}
             </select>
           </label>
-          <label>
-            {t.weightStep}
-            <input name="weightStep" inputMode="decimal" placeholder={t.weightStepHint} value={form.weightStep} onChange={set} />
-          </label>
-          <label>
-            {t.videoUrl}
-            <input name="videoUrl" type="url" inputMode="url" value={form.videoUrl} onChange={set} />
-          </label>
-          <label>
-            {t.videoStart}
-            {/* sin inputMode numérico: ese teclado no tiene ":" en iPhone */}
-            <input name="videoStart" placeholder="m:ss" value={form.videoStart} onChange={set} />
-          </label>
-          {link && (
-            <a href={link} target="_blank" rel="noreferrer">
-              {t.watchVideo}
-            </a>
-          )}
-          <label>
-            {t.notes}
-            <textarea name="notes" rows={2} value={form.notes} onChange={set} />
-          </label>
-          <button type="submit" disabled={saving}>{t.save}</button>
+          <details open={hasMore}>
+            <summary>{t.moreExerciseOptions}</summary>
+            <div className="settings">
+              <label>
+                {t.weightStep}
+                <input name="weightStep" inputMode="decimal" value={form.weightStep} onChange={set} />
+                <span className="muted small">{t.weightStepHint}</span>
+              </label>
+              <label>
+                {t.videoUrl}
+                <input name="videoUrl" type="url" inputMode="url" value={form.videoUrl} onChange={set} />
+              </label>
+              <label>
+                {t.videoStart}
+                {/* sin inputMode numérico: ese teclado no tiene ":" en iPhone */}
+                <input name="videoStart" placeholder="m:ss" value={form.videoStart} onChange={set} />
+              </label>
+              {link && (
+                <a href={link} target="_blank" rel="noreferrer">
+                  {t.watchVideo}
+                </a>
+              )}
+              <label>
+                {t.notes}
+                <textarea name="notes" rows={2} value={form.notes} onChange={set} />
+                <span className="muted small">{t.notesHint}</span>
+              </label>
+            </div>
+          </details>
+          <button type="submit" className="primary wide" disabled={saving}>{saving ? t.saving : t.save}</button>
           {id && (
             <>
-              <button type="button" className="secondary" onClick={toggleArchived}>
+              <button type="button" className="secondary wide" onClick={toggleArchived}>
                 {archived ? t.unarchive : t.archive}
               </button>
-              <button type="button" className="secondary" onClick={remove}>{t.delete}</button>
+              <button type="button" className="danger wide" onClick={remove}>{t.delete}</button>
             </>
           )}
         </form>

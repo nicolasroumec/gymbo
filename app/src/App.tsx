@@ -42,11 +42,12 @@ export default function App() {
             <Route index element={<HomePage />} />
             <Route path="historial/:date?" element={<HistoryPage />} />
             <Route path="progreso" element={<StatsPage />} />
-            <Route path="plan" element={<PlanPage />} />
+            <Route path="plan" element={<PlanPage />}>
+              <Route index element={<RoutinesPage />} />
+              <Route path="ejercicios" element={<ExercisesPage />} />
+            </Route>
             <Route path="plan/grupos" element={<MuscleGroupsPage />} />
-            <Route path="plan/rutinas" element={<RoutinesPage />} />
             <Route path="plan/rutinas/:id" element={<RoutineFormPage />} />
-            <Route path="plan/ejercicios" element={<ExercisesPage />} />
             <Route path="plan/ejercicios/nuevo" element={<ExerciseFormPage />} />
             <Route path="plan/ejercicios/:id" element={<ExerciseFormPage />} />
             <Route path="ajustes" element={<SettingsPage />} />

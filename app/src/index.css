@@ -1464,17 +1464,6 @@ a.icon-button {
   border-radius: 50%;
 }
 
-.name-color {
-  flex: 1 1 100%;
-  display: flex;
-  gap: 4px;
-}
-
-.rows .name-color input {
-  flex: 1;
-  min-width: 0;
-}
-
 /* Selector segmentado: radios nativos con el círculo oculto a la vista */
 .segmented {
   min-width: 0;
@@ -1571,26 +1560,160 @@ a.icon-button {
   }
 }
 
-/* Colores de rutina para elegir */
-.colors {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+/* Plan: dos secciones que son links, con el aspecto del selector segmentado */
+.switch {
+  display: flex;
+  margin-bottom: 16px;
+  padding: 3px;
+  background: var(--surface);
+  border-radius: 10px;
 }
 
-.colors button {
+.switch a {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.switch a[aria-current] {
+  color: var(--bg);
+  background: var(--text);
+  font-weight: 650;
+}
+
+/* Pantalla interna: flecha para volver y título */
+.back-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 12px -10px;
+}
+
+.back-head h1 {
+  min-width: 0;
+  margin: 0;
+}
+
+/* Lista de rutinas, ejercicios o grupos: tocar la fila la abre */
+.plan-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+}
+
+.plan-list li {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.plan-list li > a,
+.plan-list li > button:only-child {
+  flex: 1;
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 0;
   color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  text-decoration: none;
   background: none;
-  border: 2px solid var(--border);
+  border-radius: 0;
+}
+
+.plan-list strong {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.plan-list .muted {
+  font-size: 14px;
+}
+
+.plan-list .archived strong {
+  color: var(--muted);
+}
+
+a.button.wide {
+  margin: 8px 0 16px;
+}
+
+/* Rutina: color, ejercicios con sus números y acciones */
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.colors > span {
+  flex: 1 1 100%;
 }
 
 .colors button[aria-pressed='true'] {
-  font-weight: 700;
-  border-color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--text);
+}
+
+.recipe-item {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.recipe-item header {
+  display: flex;
+  align-items: center;
+}
+
+.recipe-item h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.recipe-item h3 .small {
+  display: block;
+  font-weight: 400;
+}
+
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.numbers label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.numbers input {
+  color: var(--text);
+  width: 100%;
+  padding: 0 4px;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.form-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.form-actions .wide {
+  margin: 0;
 }
 
 /* Aviso con Deshacer: flota sobre las pestañas */

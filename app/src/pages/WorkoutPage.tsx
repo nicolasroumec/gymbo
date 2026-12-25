@@ -4,13 +4,14 @@ import Disc from '../components/Disc'
 import Icon from '../components/Icon'
 import Panel from '../components/Panel'
 import Segmented from '../components/Segmented'
+import SetTypeChoices from '../components/SetTypeChoices'
 import Toast, { type ToastData } from '../components/Toast'
 import { supabase } from '../lib/supabase'
 import { useI18n, type Texts } from '../lib/i18n'
 import { filterExercises } from '../lib/exercises'
 import {
   draftToRows, emptySet, groupSupersets, isComplete, isStarted, loadDraft, newDraft, nextOpen, openTogether, readSet, repTarget, saveDraft, setCounts, setsFromNotation,
-  setsToNotation, setText, SET_TYPES, TEMPOS, toggleDone,
+  setsToNotation, setText, TEMPOS, toggleDone,
   type Draft, type DraftExercise, type DraftSet, type SetType, type Tempo,
 } from '../lib/draft'
 import { fetchPast } from '../lib/pastSets'
@@ -427,18 +428,7 @@ export default function WorkoutPage() {
       {panel?.set !== undefined && panelSet && (
         <Panel title={`${t.setNumber} ${panel.set + 1}`} onClose={closePanel}>
           <div className="options">
-            <fieldset className="choices">
-              <legend>{t.defaultSetType}</legend>
-              {SET_TYPES.map((type) => (
-                <label key={type}>
-                  <input type="radio" name="set-type" checked={(panelSet.set_type ?? 'normal') === type} onChange={() => updatePanelSet({ set_type: type })} />
-                  <span>
-                    <strong>{t[`setType_${type}`]}</strong>
-                    <span className="muted small">{t[`setHelp_${type}`]}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
+            <SetTypeChoices value={panelSet.set_type ?? 'normal'} onChange={(set_type) => updatePanelSet({ set_type })} />
             <label className="field">
               {t.note}
               <input autoComplete="off" value={panelSet.notes ?? ''} onChange={(e) => updatePanelSet({ notes: e.target.value })} />
