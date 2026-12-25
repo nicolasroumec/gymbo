@@ -11,6 +11,7 @@ import {
 import { fetchPast } from '../lib/pastSets'
 import { previousSets, type PastSet } from '../lib/previous'
 import { acceptTargets, progressionTargets, weightStep } from '../lib/progression'
+import { useRest } from '../lib/rest'
 import { sessionRecords, type RecordSet } from '../lib/records'
 import { format, parse } from '../lib/sets'
 import { formatTimestamp } from '../lib/video'
@@ -49,12 +50,11 @@ async function fetchHistory(exerciseId: string, workoutId: string) {
 export default function WorkoutPage() {
   const { t } = useI18n()
   const navigate = useNavigate()
+  const rest = useRest()
   const [draft, setDraft] = useState<Draft>(() => loadDraft() ?? newDraft())
   const [catalog, setCatalog] = useState<Tables<'exercises'>[]>([])
   const [past, setPast] = useState<PastSet[]>([])
   const [records, setRecords] = useState<RecordRow[]>([])
-  const [restEnd, setRestEnd] = useState<number | null>(null) // hora (ms) en que termina el descanso
-  const [now, setNow] = useState(() => Date.now())
   const [query, setQuery] = useState('')
   const [message, setMessage] = useState<keyof Texts | null>(null)
   const [saving, setSaving] = useState(false)
@@ -77,25 +77,6 @@ export default function WorkoutPage() {
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a propósito: solo al montar
   }, [])
-
-  // Temporizador: se refresca 4 veces por segundo mientras corre; al terminar vibra (si el celular puede).
-  useEffect(() => {
-    if (restEnd === null) return
-    const id = setInterval(() => {
-      const time = Date.now()
-      setNow(time)
-      if (time >= restEnd) {
-        navigator.vibrate?.(300)
-        setRestEnd(null)
-      }
-    }, 250)
-    return () => clearInterval(id)
-  }, [restEnd])
-
-  function startRest(seconds: number) {
-    setNow(Date.now())
-    setRestEnd(Date.now() + seconds * 1000)
-  }
 
   // "Anterior" prioriza la última vez de la misma rutina.
   const previous = previousSets(past, draft.routine_id ?? null)
@@ -143,6 +124,7 @@ export default function WorkoutPage() {
   // Se guarda directo y no con setDraft: al cambiar de pantalla, el efecto que persiste el borrador no llega a correr.
   function leave(saved: boolean) {
     saveDraft(newDraft())
+    rest.stop()
     navigate(draft.editing ? `/historial/${draft.workout_id}` : '/', { replace: true, state: { saved } })
   }
 
@@ -235,7 +217,7 @@ export default function WorkoutPage() {
                       onChange={() => {
                         const next = toggleDone(s, p)
                         update(next)
-                        if (next.done) startRest(ex.rest_s ?? REST_S)
+                        if (next.done) rest.start(ex.rest_s ?? REST_S)
                       }} />
                   </Fragment>
                 )
@@ -281,14 +263,14 @@ export default function WorkoutPage() {
         )}
       </div>
 
-      {restEnd !== null && (
+      {rest.left !== null && (
         <>
           <div className="rest-spacer" />
           <div className="rest" role="timer">
-            <span>{t.rest} {formatTimestamp(Math.max(0, Math.ceil((restEnd - now) / 1000)))}</span>
-            <button className="secondary" onClick={() => setRestEnd((e) => e && e - 15_000)}>−15</button>
-            <button className="secondary" onClick={() => setRestEnd((e) => e && e + 15_000)}>+15</button>
-            <button className="secondary" onClick={() => setRestEnd(null)}>{t.skip}</button>
+            <span>{t.rest} {formatTimestamp(rest.left)}</span>
+            <button className="secondary" onClick={() => rest.adjust(-15)}>−15</button>
+            <button className="secondary" onClick={() => rest.adjust(15)}>+15</button>
+            <button className="secondary" onClick={rest.stop}>{t.skip}</button>
           </div>
         </>
       )}
